@@ -10,6 +10,7 @@ version = "1.0.0"
 val postgresVersion: String by project
 val springSecurityVersion: String by project
 val jacksonVersion: String by project
+val lombokVersion: String by project
 
 repositories {
     mavenCentral()
@@ -30,6 +31,8 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     implementation("org.liquibase:liquibase-core")
+    compileOnly("org.projectlombok:lombok:$lombokVersion")
+    annotationProcessor("org.projectlombok:lombok:$lombokVersion")
 }
 
 tasks.test {

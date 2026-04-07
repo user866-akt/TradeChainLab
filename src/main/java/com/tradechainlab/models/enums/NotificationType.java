@@ -1,0 +1,15 @@
+package com.tradechainlab.models.enums;
+
+public enum NotificationType {
+    ORDER_CREATED,
+    ORDER_RESPONDED,
+    DEAL_CREATED,
+    PAYMENT_CONFIRMED,
+    RECEIPT_CONFIRMED,
+    DEAL_COMPLETED,
+    DEAL_CANCELLED,
+    DISPUTE_OPENED,
+    DISPUTE_RESOLVED,
+    DEPOSIT_CONFIRMED,
+    SYSTEM_ALERT
+}
