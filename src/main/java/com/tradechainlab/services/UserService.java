@@ -1,5 +1,6 @@
 package com.tradechainlab.services;
 
+import com.tradechainlab.dto.UpdateProfileDto;
 import com.tradechainlab.dto.UserRegistrationDto;
 import com.tradechainlab.models.User;
 import com.tradechainlab.models.enums.Role;
@@ -65,5 +66,73 @@ public class UserService {
         user.setEmailConfirmToken(null);
         userRepository.save(user);
         return true;
+    }
+
+    @Transactional
+    public void updateProfile(Long userId, UpdateProfileDto dto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getUsername().equals(dto.getUsername())) {
+            if (userRepository.existsByUsername(dto.getUsername())) {
+                throw new IllegalArgumentException("Username already taken");
+            }
+            user.setUsername(dto.getUsername());
+        }
+
+        boolean emailChanged = !user.getEmail().equals(dto.getEmail());
+        if (emailChanged) {
+            if (userRepository.existsByEmail(dto.getEmail())) {
+                throw new IllegalArgumentException("Email already exists");
+            }
+            user.setEmail(dto.getEmail());
+            user.setEmailConfirmed(false);
+            String confirmToken = UUID.randomUUID().toString();
+            user.setEmailConfirmToken(confirmToken);
+        }
+
+        if (dto.getNewPassword() != null && !dto.getNewPassword().isEmpty()) {
+            if (dto.getCurrentPassword() == null || dto.getCurrentPassword().isEmpty()) {
+                throw new IllegalArgumentException("Current password is required to change password");
+            }
+            if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPasswordHash())) {
+                throw new IllegalArgumentException("Current password is incorrect");
+            }
+            if (!dto.getNewPassword().equals(dto.getConfirmNewPassword())) {
+                throw new IllegalArgumentException("New passwords do not match");
+            }
+            user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
+        }
+
+        user = userRepository.save(user);
+
+        if (emailChanged) {
+            emailService.sendConfirmationEmail(user.getEmail(), user.getUsername(), user.getEmailConfirmToken());
+        }
+
+        log.info("Profile updated for user: {}", user.getUsername());
+    }
+
+    @Transactional
+    public void resendConfirmationEmail(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getEmailConfirmed()) {
+            throw new IllegalArgumentException("Email already confirmed");
+        }
+
+        if (user.getEmailConfirmToken() == null) {
+            user.setEmailConfirmToken(UUID.randomUUID().toString());
+            userRepository.save(user);
+        }
+
+        emailService.sendConfirmationEmail(user.getEmail(), user.getUsername(), user.getEmailConfirmToken());
+        log.info("Confirmation email resent to: {}", user.getEmail());
+    }
+
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }
