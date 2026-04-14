@@ -29,7 +29,7 @@ public class UserService {
     }
 
     @Transactional
-    public void register(UserRegistrationDto dto) {
+    public User register(UserRegistrationDto dto) {
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match");
         }
@@ -39,9 +39,7 @@ public class UserService {
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new IllegalArgumentException("Username already taken");
         }
-
         String confirmToken = UUID.randomUUID().toString();
-
         User user = User.builder()
                 .email(dto.getEmail())
                 .username(dto.getUsername())
@@ -52,8 +50,9 @@ public class UserService {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        userRepository.save(user);
+        user = userRepository.save(user);
         emailService.sendConfirmationEmail(dto.getEmail(), dto.getUsername(), confirmToken);
+        return user;
     }
 
     @Transactional
