@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -28,6 +29,13 @@ public class DepositRequest {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "currency_id", nullable = false)
+    private Currency currency;
+
+    @Column(nullable = false, precision = 36, scale = 8)
+    private BigDecimal amount;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
@@ -35,12 +43,6 @@ public class DepositRequest {
 
     @Column(name = "confirm_token", nullable = false, unique = true, length = 255)
     private String confirmToken;
-
-    @Column(name = "file_content", columnDefinition = "TEXT")
-    private String fileContent;
-
-    @Column(name = "deposit_data", columnDefinition = "TEXT")
-    private String depositData;
 
     @Column(name = "confirmed_at")
     private LocalDateTime confirmedAt;
@@ -59,5 +61,14 @@ public class DepositRequest {
 
     public boolean isRejected() {
         return status == DepositStatus.REJECTED;
+    }
+
+    public void confirm() {
+        this.status = DepositStatus.CONFIRMED;
+        this.confirmedAt = LocalDateTime.now();
+    }
+
+    public void reject() {
+        this.status = DepositStatus.REJECTED;
     }
 }
