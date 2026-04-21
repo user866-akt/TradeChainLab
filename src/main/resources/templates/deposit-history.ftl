@@ -45,9 +45,9 @@
                 <!-- Completed Deposits -->
                 <div class="card">
                     <h3 style="color: var(--success); margin-bottom: 24px;">✅ Completed Deposits</h3>
-                    <#if deposits?? && deposits?has_content>
+                    <#if completedDeposits?? && completedDeposits?has_content>
                         <div style="display: flex; flex-direction: column; gap: 16px;">
-                            <#list deposits as deposit>
+                            <#list completedDeposits as deposit>
                                 <div style="padding: 16px; background: var(--background); border-radius: var(--border-radius-sm);">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                                         <span style="font-weight: 600; color: var(--white);">${deposit.amount} ${deposit.currency.code}</span>

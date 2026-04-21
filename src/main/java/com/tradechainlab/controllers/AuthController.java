@@ -1,4 +1,3 @@
-// AuthController.java - правильный Spring-way
 package com.tradechainlab.controllers;
 
 import com.tradechainlab.dto.UserRegistrationDto;
@@ -37,7 +36,13 @@ public class AuthController {
     }
 
     @GetMapping("/")
-    public String home() {
+    public String home(Authentication authentication, Model model) {
+        if (authentication != null && authentication.isAuthenticated()) {
+            User user = (User) authentication.getPrincipal();
+            model.addAttribute("user", user);
+            model.addAttribute("username", user.getUsername());
+        }
+        model.addAttribute("active", "home");
         return "index";
     }
 

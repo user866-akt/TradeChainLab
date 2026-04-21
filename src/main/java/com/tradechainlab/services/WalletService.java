@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,13 +27,16 @@ public class WalletService {
     private final WalletRepository walletRepository;
     private final UserRepository userRepository;
     private final CurrencyRepository currencyRepository;
+    private final ExchangeRateService exchangeRateService;
 
     public WalletService(WalletRepository walletRepository,
                          UserRepository userRepository,
-                         CurrencyRepository currencyRepository) {
+                         CurrencyRepository currencyRepository,
+                         ExchangeRateService exchangeRateService) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
         this.currencyRepository = currencyRepository;
+        this.exchangeRateService = exchangeRateService;
     }
 
     public List<WalletDto> getUserWallets(Long userId) {
@@ -65,15 +70,6 @@ public class WalletService {
     }
 
     @Transactional
-    public void createWalletsForNewUser(User user) {
-        List<Currency> currencies = currencyRepository.findAll();
-        for (Currency currency : currencies) {
-            createWalletForUser(user, currency);
-        }
-        log.info("Created {} wallets for user {}", currencies.size(), user.getUsername());
-    }
-
-    @Transactional
     public void deposit(Long userId, String currencyCode, BigDecimal amount, String description) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Amount must be positive");
@@ -97,15 +93,39 @@ public class WalletService {
                 amount, currencyCode, user.getUsername(), oldBalance, wallet.getBalance());
     }
 
-    public BigDecimal getBalance(Long userId, String currencyCode) {
+    public BigDecimal getTotalBalanceInCurrency(Long userId, String targetCurrency) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Currency currency = currencyRepository.findByCode(currencyCode)
-                .orElseThrow(() -> new RuntimeException("Currency not found"));
+        List<Wallet> wallets = walletRepository.findByUser(user);
+        if (wallets.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
 
-        return walletRepository.findByUserAndCurrency(user, currency)
-                .map(Wallet::getBalance)
-                .orElse(BigDecimal.ZERO);
+        Set<String> currencyCodes = wallets.stream()
+                .map(wallet -> wallet.getCurrency().getCode())
+                .collect(Collectors.toSet());
+
+        Map<String, BigDecimal> rates = exchangeRateService.getRatesForCurrencies(currencyCodes, targetCurrency);
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Wallet wallet : wallets) {
+            String currencyCode = wallet.getCurrency().getCode();
+            BigDecimal balance = wallet.getBalance();
+            BigDecimal rate = rates.get(currencyCode);
+
+            if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
+                total = total.add(balance.multiply(rate));
+            } else {
+                log.warn("No rate for {}, skipping in total balance", currencyCode);
+            }
+        }
+
+        return total;
+    }
+
+    public BigDecimal getTotalBalanceInUsd(Long userId) {
+        return getTotalBalanceInCurrency(userId, "USD");
     }
 }
