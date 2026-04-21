@@ -7,9 +7,24 @@
                 <p style="color: var(--text-secondary);">Manage your cryptocurrency and fiat wallets</p>
             </div>
 
-            <div class="card" style="margin-bottom: 32px; background: linear-gradient(135deg, var(--white) 0%, var(--accent) 100%);">
-                <h3 style="color: var(--white); margin-bottom: 8px; opacity: 0.9;">Total Balance (estimated)</h3>
-                <div style="font-size: 48px; font-weight: 700; color: var(--white);">$${totalBalance} USD</div>
+            <div class="card" style="margin-bottom: 32px; background: linear-gradient(135deg, var(--background) 0%, var(--accent) 100%);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="color: var(--white); margin-bottom: 8px; opacity: 0.9;">Total Balance</h3>
+                        <div id="totalBalanceDisplay" style="font-size: 48px; font-weight: 700; color: var(--white);">
+                            $${totalBalance}
+                        </div>
+                    </div>
+                    <div>
+                        <select id="currencySelector" class="form-control" style="width: auto; min-width: 200px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--white);">
+                            <#list availableCurrencies as currency>
+                                <option value="${currency.code}" <#if currency.code == "USD">selected</#if>>
+                                    ${currency.code} - ${currency.name}
+                                </option>
+                            </#list>
+                        </select>
+                    </div>
+                </div>
             </div>
 
             <div class="card">
@@ -78,4 +93,62 @@
             </div>
         </div>
     </div>
+
+    <script>
+        const balanceCache = new Map();
+
+        async function changeCurrency(currencyCode) {
+            const displayElement = document.getElementById('totalBalanceDisplay');
+            const selector = document.getElementById('currencySelector');
+
+            const originalHtml = displayElement.innerHTML;
+            displayElement.innerHTML = '<span style="opacity: 0.7;">Loading...</span>';
+            selector.disabled = true;
+
+            try {
+                let formattedAmount;
+
+                if (balanceCache.has(currencyCode)) {
+                    formattedAmount = balanceCache.get(currencyCode);
+                } else {
+                    const response = await fetch('/wallets/api/total-balance?currency=' + currencyCode);
+
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch balance');
+                    }
+
+                    const data = await response.json();
+                    formattedAmount = data.formatted;
+
+                    balanceCache.set(currencyCode, formattedAmount);
+                }
+
+                displayElement.innerHTML = formattedAmount;
+
+            } catch (error) {
+                console.error('Error fetching balance:', error);
+                displayElement.innerHTML = originalHtml;
+                alert('Failed to load balance. Please try again.');
+            } finally {
+                selector.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const selector = document.getElementById('currencySelector');
+            selector.addEventListener('change', function() {
+                changeCurrency(this.value);
+            });
+
+            const popularCurrencies = ['EUR', 'RUB', 'GBP', 'JPY'];
+            popularCurrencies.forEach(currency => {
+                if (!balanceCache.has(currency)) {
+                    fetch('/wallets/api/total-balance?currency=' + currency)
+                        .then(response => response.json())
+                        .then(data => balanceCache.set(currency, data.formatted))
+                        .catch(() => {});
+                }
+            });
+        });
+    </script>
 </@layout>
