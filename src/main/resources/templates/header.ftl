@@ -7,6 +7,7 @@
         <div class="nav-links">
             <a href="/" class="nav-link <#if active?? && active == 'home'>active</#if>">Home</a>
             <#if user?? && user.username??>
+                <a href="/chart" class="nav-link <#if active?? && active == 'chart'>active</#if>">Chart</a>
                 <a href="/dashboard" class="nav-link <#if active?? && active == 'dashboard'>active</#if>">Dashboard</a>
                 <a href="/wallets" class="nav-link <#if active?? && active == 'wallets'>active</#if>">Wallets</a>
                 <a href="/deposit/history" class="nav-link <#if active?? && active == 'history'>active</#if>">History</a>
