@@ -3,6 +3,7 @@ package com.tradechainlab.controllers;
 import com.tradechainlab.dto.UserRegistrationDto;
 import com.tradechainlab.models.User;
 import com.tradechainlab.services.DepositService;
+import com.tradechainlab.services.TransactionService;
 import com.tradechainlab.services.UserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -27,12 +28,12 @@ public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
-    private final DepositService depositService;
+    private final TransactionService transactionService;
 
-    public AuthController(UserService userService, AuthenticationManager authenticationManager, DepositService depositService) {
+    public AuthController(UserService userService, AuthenticationManager authenticationManager, TransactionService transactionService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
-        this.depositService = depositService;
+        this.transactionService = transactionService;
     }
 
     @GetMapping("/")
@@ -111,7 +112,8 @@ public class AuthController {
             model.addAttribute("role", user.getRole().name().replace("ROLE_", ""));
             model.addAttribute("createdAt", user.getCreatedAt());
             model.addAttribute("active", "dashboard");
-            model.addAttribute("recentDeposits", depositService.getUserDeposits(user.getId()).stream()
+
+            model.addAttribute("recentTransactions", transactionService.getUserTransactions(user.getId()).stream()
                     .limit(5)
                     .collect(Collectors.toList()));
         }

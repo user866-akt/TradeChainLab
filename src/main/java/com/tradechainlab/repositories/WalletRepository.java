@@ -3,7 +3,9 @@ package com.tradechainlab.repositories;
 import com.tradechainlab.models.Wallet;
 import com.tradechainlab.models.User;
 import com.tradechainlab.models.Currency;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -26,4 +28,8 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
 
     @Query("SELECT COALESCE(SUM(w.balance), 0) FROM Wallet w WHERE w.user.id = :userId")
     BigDecimal getTotalBalance(@Param("userId") Long userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT w FROM Wallet w WHERE w.user = :user AND w.currency = :currency")
+    Optional<Wallet> findByUserAndCurrencyWithLock(@Param("user") User user, @Param("currency") Currency currency);
 }

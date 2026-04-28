@@ -41,7 +41,7 @@ public class WalletController {
         model.addAttribute("user", user);
         model.addAttribute("username", user.getUsername());
         model.addAttribute("wallets", wallets);
-        model.addAttribute("totalBalance", totalBalanceUsd);
+        model.addAttribute("totalBalance", formatCurrency(totalBalanceUsd, "USD"));
         model.addAttribute("selectedCurrency", "USD");
         model.addAttribute("availableCurrencies", exchangeRateService.getAvailableFiatCurrencies());
         model.addAttribute("active", "wallets");

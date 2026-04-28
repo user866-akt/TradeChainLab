@@ -7,10 +7,12 @@
         <div class="nav-links">
             <a href="/" class="nav-link <#if active?? && active == 'home'>active</#if>">Home</a>
             <#if user?? && user.username??>
-                <a href="/chart" class="nav-link <#if active?? && active == 'chart'>active</#if>">Chart</a>
                 <a href="/dashboard" class="nav-link <#if active?? && active == 'dashboard'>active</#if>">Dashboard</a>
                 <a href="/wallets" class="nav-link <#if active?? && active == 'wallets'>active</#if>">Wallets</a>
-                <a href="/deposit/history" class="nav-link <#if active?? && active == 'history'>active</#if>">History</a>
+                <a href="/orders" class="nav-link <#if active?? && active == 'orders'>active</#if>">Exchange</a>
+                <a href="/deals" class="nav-link <#if active?? && active == 'deals'>active</#if>">Deals</a>
+                <a href="/chart" class="nav-link <#if active?? && active == 'chart'>active</#if>">Chart</a>
+                <a href="/history" class="nav-link <#if active?? && active == 'history'>active</#if>">History</a>
             </#if>
         </div>
         <div class="nav-buttons" style="display: flex; align-items: center; gap: 12px;">

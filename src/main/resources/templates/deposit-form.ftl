@@ -86,7 +86,7 @@
                     </#if>
 
                     <div style="margin-top: 24px; text-align: center;">
-                        <a href="/deposit/history" class="btn btn-outline" style="width: 100%;">View All Deposits →</a>
+                        <a href="/history" class="btn btn-outline" style="width: 100%;">View All History →</a>
                     </div>
                 </div>
             </div>
