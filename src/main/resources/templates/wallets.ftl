@@ -12,7 +12,7 @@
                     <div>
                         <h3 style="color: var(--white); margin-bottom: 8px; opacity: 0.9;">Total Balance</h3>
                         <div id="totalBalanceDisplay" style="font-size: 48px; font-weight: 700; color: var(--white);">
-                            $${totalBalance}
+                            Loading...
                         </div>
                     </div>
                     <div>
@@ -88,7 +88,7 @@
 
             <div style="display: flex; gap: 16px; justify-content: center; margin-top: 32px;">
                 <a href="/deposit/new" class="btn btn-primary">💰 New Deposit</a>
-                <a href="/deposit/history" class="btn btn-outline">📊 Deposit History</a>
+                <a href="/history" class="btn btn-outline">📊 History</a>
                 <a href="/dashboard" class="btn btn-outline">← Back to Dashboard</a>
             </div>
         </div>
@@ -136,6 +136,9 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             const selector = document.getElementById('currencySelector');
+
+            changeCurrency('USD');
+
             selector.addEventListener('change', function() {
                 changeCurrency(this.value);
             });

@@ -1,12 +1,9 @@
 package com.tradechainlab.services;
 
 import com.tradechainlab.dto.WalletDto;
-import com.tradechainlab.models.Currency;
-import com.tradechainlab.models.User;
-import com.tradechainlab.models.Wallet;
-import com.tradechainlab.repositories.CurrencyRepository;
-import com.tradechainlab.repositories.UserRepository;
-import com.tradechainlab.repositories.WalletRepository;
+import com.tradechainlab.models.*;
+import com.tradechainlab.models.enums.TransactionType;
+import com.tradechainlab.repositories.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -28,15 +25,18 @@ public class WalletService {
     private final UserRepository userRepository;
     private final CurrencyRepository currencyRepository;
     private final ExchangeRateService exchangeRateService;
+    private final TransactionRepository transactionRepository;
 
     public WalletService(WalletRepository walletRepository,
                          UserRepository userRepository,
                          CurrencyRepository currencyRepository,
-                         ExchangeRateService exchangeRateService) {
+                         ExchangeRateService exchangeRateService,
+                         TransactionRepository transactionRepository) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
         this.currencyRepository = currencyRepository;
         this.exchangeRateService = exchangeRateService;
+        this.transactionRepository = transactionRepository;
     }
 
     public List<WalletDto> getUserWallets(Long userId) {
@@ -89,6 +89,18 @@ public class WalletService {
         wallet.setUpdatedAt(LocalDateTime.now());
         walletRepository.save(wallet);
 
+        Transaction transaction = Transaction.builder()
+                .user(user)
+                .currency(currency)
+                .amount(amount)
+                .balanceBefore(oldBalance)
+                .balanceAfter(wallet.getBalance())
+                .type(TransactionType.DEPOSIT)
+                .description(description)
+                .createdAt(LocalDateTime.now())
+                .build();
+        transactionRepository.save(transaction);
+
         log.info("Deposited {} {} to user {}. Balance: {} -> {}",
                 amount, currencyCode, user.getUsername(), oldBalance, wallet.getBalance());
     }
@@ -127,5 +139,168 @@ public class WalletService {
 
     public BigDecimal getTotalBalanceInUsd(Long userId) {
         return getTotalBalanceInCurrency(userId, "USD");
+    }
+
+    @Transactional
+    public void reserveFunds(Long userId, String currencyCode, BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Currency currency = currencyRepository.findByCode(currencyCode)
+                .orElseThrow(() -> new RuntimeException("Currency not found: " + currencyCode));
+
+        Wallet wallet = walletRepository.findByUserAndCurrencyWithLock(user, currency)
+                .orElseThrow(() -> new RuntimeException("Wallet not found for currency: " + currencyCode));
+
+        BigDecimal available = wallet.getBalance().subtract(wallet.getReservedBalance());
+
+        if (available.compareTo(amount) < 0) {
+            throw new IllegalStateException(
+                    String.format("Insufficient funds. Available: %s %s, Required: %s %s",
+                            available, currencyCode, amount, currencyCode));
+        }
+
+        wallet.setReservedBalance(wallet.getReservedBalance().add(amount));
+        wallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(wallet);
+    }
+
+    @Transactional
+    public void releaseReservedFunds(Long userId, Long walletId, BigDecimal amount) {
+        Wallet wallet = walletRepository.findById(walletId)
+                .orElseThrow(() -> new RuntimeException("Wallet not found"));
+
+        if (!wallet.getUser().getId().equals(userId)) {
+            throw new SecurityException("Access denied");
+        }
+
+        if (wallet.getReservedBalance().compareTo(amount) < 0) {
+            throw new IllegalStateException("Cannot release more than reserved");
+        }
+
+        wallet.setReservedBalance(wallet.getReservedBalance().subtract(amount));
+        wallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(wallet);
+    }
+
+    @Transactional
+    public void performExchange(
+            Long sellerId, String sellCurrencyCode, BigDecimal sellAmount,
+            Long buyerId, String buyCurrencyCode, BigDecimal buyAmount) {
+
+        User seller = userRepository.findById(sellerId)
+                .orElseThrow(() -> new RuntimeException("Seller not found"));
+        Currency sellCurrency = currencyRepository.findByCode(sellCurrencyCode)
+                .orElseThrow(() -> new RuntimeException("Sell currency not found"));
+        Wallet sellerWallet = walletRepository.findByUserAndCurrencyWithLock(seller, sellCurrency)
+                .orElseThrow(() -> new RuntimeException("Seller wallet not found"));
+
+        if (sellerWallet.getReservedBalance().compareTo(sellAmount) < 0) {
+            throw new IllegalStateException("Insufficient reserved balance");
+        }
+
+        BigDecimal sellerBalanceBefore = sellerWallet.getBalance();
+        sellerWallet.setBalance(sellerWallet.getBalance().subtract(sellAmount));
+        sellerWallet.setReservedBalance(sellerWallet.getReservedBalance().subtract(sellAmount));
+        sellerWallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(sellerWallet);
+
+        Transaction sellTx = Transaction.builder()
+                .user(seller)
+                .currency(sellCurrency)
+                .amount(sellAmount.negate())
+                .balanceBefore(sellerBalanceBefore)
+                .balanceAfter(sellerWallet.getBalance())
+                .type(TransactionType.TRADE_SELL)
+                .description("Trade sell to user #" + buyerId)
+                .createdAt(LocalDateTime.now())
+                .build();
+        transactionRepository.save(sellTx);
+
+        Currency receiveCurrency = currencyRepository.findByCode(buyCurrencyCode)
+                .orElseThrow(() -> new RuntimeException("Buy currency not found"));
+        Wallet sellerReceiveWallet = walletRepository.findByUserAndCurrencyWithLock(seller, receiveCurrency)
+                .orElseGet(() -> createWalletForUser(seller, receiveCurrency));
+
+        BigDecimal sellerReceiveBefore = sellerReceiveWallet.getBalance();
+        sellerReceiveWallet.setBalance(sellerReceiveWallet.getBalance().add(buyAmount));
+        sellerReceiveWallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(sellerReceiveWallet);
+
+        Transaction buyTx = Transaction.builder()
+                .user(seller)
+                .currency(receiveCurrency)
+                .amount(buyAmount)
+                .balanceBefore(sellerReceiveBefore)
+                .balanceAfter(sellerReceiveWallet.getBalance())
+                .type(TransactionType.TRADE_BUY)
+                .description("Trade receive from user #" + buyerId)
+                .createdAt(LocalDateTime.now())
+                .build();
+        transactionRepository.save(buyTx);
+
+        User buyer = userRepository.findById(buyerId)
+                .orElseThrow(() -> new RuntimeException("Buyer not found"));
+        Wallet buyerWallet = walletRepository.findByUserAndCurrencyWithLock(buyer, receiveCurrency)
+                .orElseThrow(() -> new RuntimeException("Buyer wallet not found"));
+
+        if (buyerWallet.getReservedBalance().compareTo(buyAmount) < 0) {
+            throw new IllegalStateException("Insufficient reserved balance for buyer");
+        }
+
+        BigDecimal buyerBalanceBefore = buyerWallet.getBalance();
+        buyerWallet.setBalance(buyerWallet.getBalance().subtract(buyAmount));
+        buyerWallet.setReservedBalance(buyerWallet.getReservedBalance().subtract(buyAmount));
+        buyerWallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(buyerWallet);
+
+        Transaction buyerSellTx = Transaction.builder()
+                .user(buyer)
+                .currency(receiveCurrency)
+                .amount(buyAmount.negate())
+                .balanceBefore(buyerBalanceBefore)
+                .balanceAfter(buyerWallet.getBalance())
+                .type(TransactionType.TRADE_BUY)
+                .description("Trade buy from user #" + sellerId)
+                .createdAt(LocalDateTime.now())
+                .build();
+        transactionRepository.save(buyerSellTx);
+
+        Wallet buyerReceiveWallet = walletRepository.findByUserAndCurrencyWithLock(buyer, sellCurrency)
+                .orElseGet(() -> createWalletForUser(buyer, sellCurrency));
+
+        BigDecimal buyerReceiveBefore = buyerReceiveWallet.getBalance();
+        buyerReceiveWallet.setBalance(buyerReceiveWallet.getBalance().add(sellAmount));
+        buyerReceiveWallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(buyerReceiveWallet);
+
+        Transaction buyerReceiveTx = Transaction.builder()
+                .user(buyer)
+                .currency(sellCurrency)
+                .amount(sellAmount)
+                .balanceBefore(buyerReceiveBefore)
+                .balanceAfter(buyerReceiveWallet.getBalance())
+                .type(TransactionType.TRADE_SELL)
+                .description("Trade receive from user #" + sellerId)
+                .createdAt(LocalDateTime.now())
+                .build();
+        transactionRepository.save(buyerReceiveTx);
+
+        log.info("Exchange completed: {} {} (seller={}) <-> {} {} (buyer={})",
+                sellAmount, sellCurrencyCode, sellerId, buyAmount, buyCurrencyCode, buyerId);
+    }
+
+    @Transactional(readOnly = true)
+    public Wallet getWalletOrThrow(Long userId, String currencyCode) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Currency currency = currencyRepository.findByCode(currencyCode)
+                .orElseThrow(() -> new RuntimeException("Currency not found"));
+        return walletRepository.findByUserAndCurrency(user, currency)
+                .orElseThrow(() -> new RuntimeException("Wallet not found for " + currencyCode));
     }
 }

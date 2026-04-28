@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode()
 @Table(name = "currencies", indexes = {
         @Index(name = "idx_currencies_code", columnList = "code")
 })

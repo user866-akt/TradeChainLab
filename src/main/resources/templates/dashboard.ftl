@@ -56,14 +56,14 @@
                         <span style="color: var(--accent); font-weight: 600;">Make Deposit →</span>
                     </a>
 
-                    <a href="/deposit/history" class="card" style="text-decoration: none; padding: 28px;">
+                    <a href="/history" class="card" style="text-decoration: none; padding: 28px;">
                         <div style="font-size: 40px; margin-bottom: 16px;">📊</div>
                         <h3 style="color: var(--white); margin-bottom: 8px;">Transaction History</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 16px;">View all your deposits and transactions</p>
                         <span style="color: var(--accent); font-weight: 600;">View History →</span>
                     </a>
 
-                    <a href="/exchange" class="card" style="text-decoration: none; padding: 28px;">
+                    <a href="/orders" class="card" style="text-decoration: none; padding: 28px;">
                         <div style="font-size: 40px; margin-bottom: 16px;">🔄</div>
                         <h3 style="color: var(--white); margin-bottom: 8px;">Exchange</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 16px;">Trade cryptocurrencies P2P</p>
@@ -76,7 +76,7 @@
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                     <h2 style="color: var(--white);">Recent Activity</h2>
-                    <a href="/deposit/history" style="color: var(--accent); text-decoration: none; font-weight: 600;">View All →</a>
+                    <a href="/history" style="color: var(--accent); text-decoration: none; font-weight: 600;">View All →</a>
                 </div>
 
                 <#if recentDeposits?? && recentDeposits?has_content>

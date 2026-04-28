@@ -91,25 +91,25 @@ public class DepositController {
         return "deposit-confirmation";
     }
 
-    @GetMapping("/history")
-    public String depositHistory(Authentication auth, Model model) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return "redirect:/login";
-        }
-        User user = (User) auth.getPrincipal();
-        Long userId = user.getId();
-        List<DepositRequest> allDeposits = depositService.getUserDeposits(userId);
-        List<DepositRequest> completedDeposits = allDeposits.stream()
-                .filter(d -> d.getStatus() != DepositStatus.PENDING)
-                .collect(Collectors.toList());
-        List<DepositRequest> pendingDeposits = allDeposits.stream()
-                .filter(d -> d.getStatus() == DepositStatus.PENDING)
-                .collect(Collectors.toList());
-        model.addAttribute("user", user);
-        model.addAttribute("username", user.getUsername());
-        model.addAttribute("completedDeposits", completedDeposits);
-        model.addAttribute("pendingDeposits", pendingDeposits);
-        model.addAttribute("active", "history");
-        return "deposit-history";
-    }
+//    @GetMapping("/history")
+//    public String depositHistory(Authentication auth, Model model) {
+//        if (auth == null || !auth.isAuthenticated()) {
+//            return "redirect:/login";
+//        }
+//        User user = (User) auth.getPrincipal();
+//        Long userId = user.getId();
+//        List<DepositRequest> allDeposits = depositService.getUserDeposits(userId);
+//        List<DepositRequest> completedDeposits = allDeposits.stream()
+//                .filter(d -> d.getStatus() != DepositStatus.PENDING)
+//                .collect(Collectors.toList());
+//        List<DepositRequest> pendingDeposits = allDeposits.stream()
+//                .filter(d -> d.getStatus() == DepositStatus.PENDING)
+//                .collect(Collectors.toList());
+//        model.addAttribute("user", user);
+//        model.addAttribute("username", user.getUsername());
+//        model.addAttribute("completedDeposits", completedDeposits);
+//        model.addAttribute("pendingDeposits", pendingDeposits);
+//        model.addAttribute("active", "history");
+//        return "deposit-history";
+//    }
 }
