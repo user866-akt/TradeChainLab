@@ -129,6 +129,30 @@
             color: var(--accent);
         }
 
+        .order-comment {
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: rgba(252, 163, 17, 0.05);
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .order-comment .comment-label {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .order-comment .comment-text {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-style: italic;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
         .order-meta {
             display: flex;
             justify-content: space-between;
@@ -167,6 +191,7 @@
             border-radius: 12px;
             font-size: 11px;
             font-weight: 600;
+            z-index: 1;
         }
 
         .rate-indicator {
@@ -250,6 +275,10 @@
                 <div class="orders-grid">
                     <#list orders as order>
                         <div class="order-card fade-in <#if user?? && order.seller.id == user.id>own-order</#if>">
+                            <#if user?? && order.seller.id == user.id>
+                                <span class="badge-mine">Your Order</span>
+                            </#if>
+
                             <div class="order-header">
                                 <div class="seller-info">
                                     <div class="seller-avatar">
@@ -269,7 +298,69 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="order-rate">
+                                    <#if order.sellAmount?? && order.buyAmount?? && order.sellAmount != 0>
+                                        Rate: 1 ${order.sellCurrency.code} ≈ ${(order.buyAmount / order.sellAmount)?string("0.########")} ${order.buyCurrency.code}
+                                    <#else>
+                                        Rate: N/A
+                                    </#if>
+                                </div>
                             </div>
+
+                            <div class="order-body">
+                                <div class="exchange-pair">
+                                    <div class="currency-box">
+                                        <div class="currency-amount">${order.sellAmount}</div>
+                                        <div class="currency-code">${order.sellCurrency.code}</div>
+                                    </div>
+                                    <div class="exchange-arrow">→</div>
+                                    <div class="currency-box">
+                                        <div class="currency-amount">${order.buyAmount?string("0.########")}</div>
+                                        <div class="currency-code">${order.buyCurrency.code}</div>
+                                    </div>
+                                </div>
+
+                                <#if order.comment?? && order.comment != "">
+                                    <div class="order-comment">
+                                        <div class="comment-label">💬 Seller's comment</div>
+                                        <div class="comment-text">"${order.comment}"</div>
+                                    </div>
+                                </#if>
+
+                                <div class="order-meta">
+                                    <span>🕒
+                                        <#if order.createdAt??>
+                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
+                                            ${months[order.createdAt.monthValue - 1]} ${order.createdAt.dayOfMonth},
+                                            ${order.createdAt.hour?string("00")}:${order.createdAt.minute?string("00")}
+                                        <#else>
+                                            N/A
+                                        </#if>
+                                    </span>
+                                    <span>📊 Status:
+                                        <#switch order.status>
+                                            <#case "ACTIVE">
+                                                <span style="color: var(--success); font-weight: 600;">Active</span>
+                                                <#break>
+                                            <#case "IN_DEAL">
+                                                <span style="color: var(--warning); font-weight: 600;">In Deal</span>
+                                                <#break>
+                                            <#case "FILLED">
+                                                <span style="color: var(--info); font-weight: 600;">✓ Filled</span>
+                                                <#break>
+                                            <#case "CANCELLED">
+                                                <span style="color: var(--danger); font-weight: 600;">Cancelled</span>
+                                                <#break>
+                                            <#case "EXPIRED">
+                                                <span style="color: var(--text-muted); font-weight: 600;">Expired</span>
+                                                <#break>
+                                            <#default>
+                                                <span>${order.status}</span>
+                                        </#switch>
+                                    </span>
+                                </div>
+                            </div>
+
                             <div class="order-footer">
                                 <#if user?? && order.seller.id == user.id>
                                     <a href="/orders/${order.id}" class="btn btn-secondary" style="flex: 1;">View Details</a>
@@ -284,7 +375,7 @@
                                     <form action="/deals/respond/${order.id}" method="post" style="flex: 1;">
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                         <button type="submit" class="btn btn-primary" style="width: 100%;">
-                                            🔄 Exchange
+                                            🔄 Exchange Now
                                         </button>
                                     </form>
                                     <a href="/orders/${order.id}" class="btn btn-outline" style="flex: 1;">Details</a>

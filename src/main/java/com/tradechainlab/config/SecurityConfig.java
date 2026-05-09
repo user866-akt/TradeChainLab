@@ -66,7 +66,14 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID", "remember-me")
                         .permitAll()
                 )
-                .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"));
+                .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"))
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers(
+                                "/notifications/api/**",
+                                "/notifications/*/read",
+                                "/notifications/read-all"
+                        )
+                );
 
         return http.build();
     }

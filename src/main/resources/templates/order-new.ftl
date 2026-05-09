@@ -226,8 +226,8 @@
 
             try {
                 const response = await fetch(
-                    `/orders/api/rate?from=${sellCurrency}&to=${buyCurrency}` +
-                    (amount ? `&amount=${amount}` : '')
+                    '/orders/api/rate?from=' + sellCurrency + '&to=' + buyCurrency +
+                    (amount ? '&amount=' + amount : '')
                 );
                 const data = await response.json();
 
@@ -240,7 +240,7 @@
                 rateTarget.textContent = buyCurrency;
 
                 if (data.converted) {
-                    conversionResult.textContent = `You'll receive ~ ${data.converted} ${buyCurrency}`;
+                    conversionResult.textContent = 'You\'ll receive ~ ' + data.converted + ' ' + buyCurrency;
                 } else {
                     conversionResult.textContent = '';
                 }

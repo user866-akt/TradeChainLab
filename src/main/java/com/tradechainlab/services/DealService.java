@@ -23,15 +23,18 @@ public class DealService {
     private final ExchangeOrderRepository orderRepository;
     private final UserRepository userRepository;
     private final WalletService walletService;
+    private final NotificationService notificationService;
 
     public DealService(DealRepository dealRepository,
                        ExchangeOrderRepository orderRepository,
                        UserRepository userRepository,
-                       WalletService walletService) {
+                       WalletService walletService,
+                       NotificationService notificationService) {
         this.dealRepository = dealRepository;
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.walletService = walletService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -70,6 +73,7 @@ public class DealService {
                 .build();
 
         deal = dealRepository.save(deal);
+        notificationService.onDealCreated(deal);
 
         log.info("Deal #{} created from order #{}: buyer={}, seller={}",
                 deal.getId(), orderId, buyer.getUsername(), order.getSeller().getUsername());
@@ -103,6 +107,7 @@ public class DealService {
         }
 
         dealRepository.save(deal);
+        notificationService.onDealConfirmed(deal, userId);
     }
 
     @Transactional
@@ -127,6 +132,7 @@ public class DealService {
         deal.setExchangedAt(LocalDateTime.now());
         deal.setClosedAt(LocalDateTime.now());
         dealRepository.save(deal);
+        notificationService.onDealCompleted(deal);
 
         ExchangeOrder order = deal.getOrder();
         order.setStatus(OrderStatus.FILLED);
