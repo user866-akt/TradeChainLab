@@ -20,13 +20,16 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final NotificationService notificationService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
-                       EmailService emailService) {
+                       EmailService emailService,
+                       NotificationService notificationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -52,6 +55,7 @@ public class UserService {
                 .build();
 
         user = userRepository.save(user);
+        notificationService.onRegistrationComplete(user);
         emailService.sendConfirmationEmail(dto.getEmail(), dto.getUsername(), confirmToken);
         return user;
     }
@@ -81,6 +85,8 @@ public class UserService {
         }
 
         boolean emailChanged = !user.getEmail().equals(dto.getEmail());
+        boolean passwordChanged = false;
+
         if (emailChanged) {
             if (userRepository.existsByEmail(dto.getEmail())) {
                 throw new IllegalArgumentException("Email already exists");
@@ -102,12 +108,17 @@ public class UserService {
                 throw new IllegalArgumentException("New passwords do not match");
             }
             user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
+            passwordChanged = true;
         }
 
         user = userRepository.save(user);
 
         if (emailChanged) {
+            notificationService.onEmailChanged(user);
             emailService.sendConfirmationEmail(user.getEmail(), user.getUsername(), user.getEmailConfirmToken());
+        }
+        if (passwordChanged) {
+            notificationService.onPasswordChanged(user);
         }
 
         log.info("Profile updated for user: {}", user.getUsername());

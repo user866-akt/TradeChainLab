@@ -26,17 +26,20 @@ public class OrderService {
     private final CurrencyRepository currencyRepository;
     private final WalletService walletService;
     private final ExchangeRateService exchangeRateService;
+    private final NotificationService notificationService;
 
     public OrderService(ExchangeOrderRepository orderRepository,
                         UserRepository userRepository,
                         CurrencyRepository currencyRepository,
                         WalletService walletService,
-                        ExchangeRateService exchangeRateService) {
+                        ExchangeRateService exchangeRateService,
+                        NotificationService notificationService) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.currencyRepository = currencyRepository;
         this.walletService = walletService;
         this.exchangeRateService = exchangeRateService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -103,6 +106,7 @@ public class OrderService {
         order.setStatus(OrderStatus.CANCELLED);
         order.setClosedAt(LocalDateTime.now());
         orderRepository.save(order);
+        notificationService.onOrderCancelled(order);
 
         log.info("Cancelled order #{} by user {}", orderId, userId);
     }

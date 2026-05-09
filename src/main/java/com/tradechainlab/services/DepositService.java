@@ -27,17 +27,20 @@ public class DepositService {
     private final CurrencyRepository currencyRepository;
     private final WalletService walletService;
     private final EmailService emailService;
+    private final NotificationService notificationService;
 
     public DepositService(DepositRequestRepository depositRequestRepository,
                           UserRepository userRepository,
                           CurrencyRepository currencyRepository,
                           WalletService walletService,
-                          EmailService emailService) {
+                          EmailService emailService,
+                          NotificationService notificationService) {
         this.depositRequestRepository = depositRequestRepository;
         this.userRepository = userRepository;
         this.currencyRepository = currencyRepository;
         this.walletService = walletService;
         this.emailService = emailService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -66,6 +69,7 @@ public class DepositService {
                 .build();
 
         depositRequestRepository.save(request);
+        notificationService.onDepositRequested(request);
         log.info("Created deposit request #{} for user {}: {} {}",
                 request.getId(), user.getUsername(), dto.getAmount(), currency.getCode());
 
@@ -107,6 +111,7 @@ public class DepositService {
         );
 
         request.confirm();
+        notificationService.onDepositConfirmed(request);
         depositRequestRepository.save(request);
 
         log.info("Deposit request #{} confirmed. Added {} {} to user {}",
@@ -148,6 +153,7 @@ public class DepositService {
         }
 
         request.reject();
+        notificationService.onDepositRejected(request);
         depositRequestRepository.save(request);
         log.info("Deposit request #{} cancelled by user {}", requestId, userId);
     }
@@ -159,6 +165,7 @@ public class DepositService {
 
         for (DepositRequest request : expiredRequests) {
             request.reject();
+            notificationService.onDepositExpired(request);
             depositRequestRepository.save(request);
         }
 
