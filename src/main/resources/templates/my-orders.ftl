@@ -61,9 +61,7 @@
                                     </#switch>
                                 </td>
                                 <td style="font-size: 13px; color: var(--text-secondary);">
-                                    <#if order.createdAt??>
-                                        ${order.createdAt.toLocalDate()}
-                                    </#if>
+                                    <@formatDate order.createdAt />
                                 </td>
                                 <td>
                                     <#if order.active>

@@ -102,6 +102,7 @@
                     <div class="asset-item" data-symbol="BINANCE:BTCUSDT">BTC/USDT</div>
                     <div class="asset-item" data-symbol="BINANCE:ETHUSDT">ETH/USDT</div>
                     <div class="asset-item" data-symbol="FX:EURUSD">EUR/USD</div>
+                    <div class="asset-item" data-symbol="FX_IDC:USDRUB">USD/RUB</div>
                     <div class="asset-item" data-symbol="FX:USDJPY">USD/JPY</div>
                 </div>
             </div>
@@ -142,13 +143,34 @@
             </#list>
         ];
 
+        const fiatSymbols = {
+            "USD": { "EUR": "FX:EURUSD", "GBP": "FX:GBPUSD", "JPY": "FX:USDJPY", "CHF": "FX:USDCHF", "CAD": "FX:USDCAD", "AUD": "FX:AUDUSD", "NZD": "FX:NZDUSD", "RUB": "FX_IDC:USDRUB" },
+            "EUR": { "USD": "FX:EURUSD", "GBP": "FX:EURGBP", "JPY": "FX:EURJPY", "CHF": "FX:EURCHF", "RUB": "FX_IDC:EURRUB" },
+            "GBP": { "USD": "FX:GBPUSD", "EUR": "FX:EURGBP", "JPY": "FX:GBPJPY" },
+            "JPY": { "USD": "FX:USDJPY", "EUR": "FX:EURJPY", "GBP": "FX:GBPJPY" },
+            "RUB": { "USD": "FX_IDC:USDRUB", "EUR": "FX_IDC:EURRUB" }
+        };
+
         for (let base of fiat) {
             for (let quote of fiat) {
                 if (base !== quote) {
-                    allSymbols.push({
-                        label: base + "/" + quote,
-                        symbol: "FX:" + base + quote
-                    });
+                    let symbol = null;
+                    if (fiatSymbols[base] && fiatSymbols[base][quote]) {
+                        symbol = fiatSymbols[base][quote];
+                    }
+                    else if (fiatSymbols[quote] && fiatSymbols[quote][base]) {
+                        symbol = fiatSymbols[quote][base];
+                    }
+                    else {
+                        symbol = "FX:" + base + quote;
+                    }
+
+                    if (symbol) {
+                        allSymbols.push({
+                            label: base + "/" + quote,
+                            symbol: symbol
+                        });
+                    }
                 }
             }
         }

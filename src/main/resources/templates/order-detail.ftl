@@ -166,16 +166,14 @@
                     <div class="info-row">
                         <span class="info-label">Created</span>
                         <span class="info-value">
-                            <#if order.createdAt??>
-                                ${order.createdAt}
-                            </#if>
+                            <@formatDateTime order.createdAt />
                         </span>
                     </div>
 
                     <#if order.expiresAt??>
                         <div class="info-row">
                             <span class="info-label">Expires</span>
-                            <span class="info-value">${order.expiresAt}</span>
+                            <span class="info-value"><@formatDateTime order.expiresAt /></span>
                         </div>
                     </#if>
 

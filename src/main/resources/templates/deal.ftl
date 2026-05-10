@@ -299,19 +299,19 @@
                     <div class="info-row">
                         <span class="info-label">Created</span>
                         <span class="info-value">
-                            <#if deal.createdAt??>${deal.createdAt}</#if>
+                            <@formatDateTime deal.createdAt />
                         </span>
                     </div>
                     <#if deal.exchangedAt??>
                         <div class="info-row">
                             <span class="info-label">Exchanged</span>
-                            <span class="info-value">${deal.exchangedAt}</span>
+                            <span class="info-value"><@formatDateTime deal.exchangedAt /></span>
                         </div>
                     </#if>
                     <#if deal.closedAt??>
                         <div class="info-row">
                             <span class="info-label">Closed</span>
-                            <span class="info-value">${deal.closedAt}</span>
+                            <span class="info-value"><@formatDateTime deal.closedAt /></span>
                         </div>
                     </#if>
                 </div>

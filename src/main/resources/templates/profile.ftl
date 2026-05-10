@@ -46,12 +46,7 @@
                     <div style="margin-bottom: 20px;">
                         <div style="color: var(--text-secondary); font-size: 14px; margin-bottom: 4px;">Member Since</div>
                         <div style="color: var(--white); font-weight: 600;">
-                            <#if createdAt??>
-                                <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                ${months[createdAt.monthValue - 1]} ${createdAt.dayOfMonth}, ${createdAt.year}
-                            <#else>
-                                N/A
-                            </#if>
+                            <@formatDate createdAt />
                         </div>
                     </div>
 

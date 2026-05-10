@@ -26,12 +26,7 @@
                         <div style="text-align: center;">
                             <div style="color: var(--text-secondary); font-size: 14px; margin-bottom: 4px;">Member Since</div>
                             <div style="color: var(--white); font-weight: 600;">
-                                <#if createdAt??>
-                                    <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                    ${months[createdAt.monthValue - 1]} ${createdAt.year}
-                                <#else>
-                                    N/A
-                                </#if>
+                                <@formatDate createdAt />
                             </div>
                         </div>
                     </div>
@@ -94,12 +89,7 @@
                                         Deposit ${deposit.amount} ${deposit.currency.code}
                                     </div>
                                     <div style="font-size: 14px; color: var(--text-secondary);">
-                                        <#if deposit.createdAt??>
-                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                            ${months[deposit.createdAt.monthValue - 1]} ${deposit.createdAt.dayOfMonth}, ${deposit.createdAt.hour}:${deposit.createdAt.minute?string("00")}
-                                        <#else>
-                                            Date not available
-                                        </#if>
+                                        <@formatDateTime deposit.createdAt />
                                     </div>
                                 </div>
                                 <div>
