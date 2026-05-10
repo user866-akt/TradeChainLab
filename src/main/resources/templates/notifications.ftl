@@ -206,11 +206,9 @@
                         </div>
                         <div class="notif-message">${notification.message}</div>
                         <div class="notif-meta">
-                                <span class="notif-time">
-                                    <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                    ${notification.createdAt.hour?string("00")}:${notification.createdAt.minute?string("00")} ·
-                                    ${months[notification.createdAt.monthValue - 1]} ${notification.createdAt.dayOfMonth}
-                                </span>
+                            <span class="notif-time">
+                                ${notification.createdAt.hour?string("00")}:${notification.createdAt.minute?string("00")} · <@formatDate notification.createdAt />
+                            </span>
                             <div class="notif-actions">
                                 <#if !isReadBool>
                                     <button onclick="markAsRead(${notification.id})"

@@ -328,15 +328,7 @@
                                 </#if>
 
                                 <div class="order-meta">
-                                    <span>🕒
-                                        <#if order.createdAt??>
-                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                            ${months[order.createdAt.monthValue - 1]} ${order.createdAt.dayOfMonth},
-                                            ${order.createdAt.hour?string("00")}:${order.createdAt.minute?string("00")}
-                                        <#else>
-                                            N/A
-                                        </#if>
-                                    </span>
+                                    <span>🕒 <@formatDateTime order.createdAt /></span>
                                     <span>📊 Status:
                                         <#switch order.status>
                                             <#case "ACTIVE">

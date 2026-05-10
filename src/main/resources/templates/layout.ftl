@@ -1,3 +1,21 @@
+<#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
+
+<#macro formatDateTime dateTime>
+    <#if dateTime??>
+        ${months[dateTime.monthValue - 1]} ${dateTime.dayOfMonth}, ${dateTime.hour?string("00")}:${dateTime.minute?string("00")}
+    <#else>
+        N/A
+    </#if>
+</#macro>
+
+<#macro formatDate dateTime>
+    <#if dateTime??>
+        ${months[dateTime.monthValue - 1]} ${dateTime.dayOfMonth}, ${dateTime.year}
+    <#else>
+        N/A
+    </#if>
+</#macro>
+
 <#macro layout title="TradeChainLab">
     <!DOCTYPE html>
     <html lang="en">

@@ -58,12 +58,7 @@
                                         </#if>
                                     </td>
                                     <td style="font-size: 13px; color: var(--text-secondary);">
-                                        <#if tx.createdAt??>
-                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                            ${months[tx.createdAt.monthValue - 1]} ${tx.createdAt.dayOfMonth}, ${tx.createdAt.hour}:${tx.createdAt.minute?string("00")}
-                                        <#else>
-                                            N/A
-                                        </#if>
+                                        <@formatDateTime tx.createdAt />
                                     </td>
                                 </tr>
                             </#list>
@@ -90,13 +85,7 @@
                                         <span class="badge badge-warning">PENDING</span>
                                     </div>
                                     <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">
-                                        Created:
-                                        <#if deposit.createdAt??>
-                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                            ${months[deposit.createdAt.monthValue - 1]} ${deposit.createdAt.dayOfMonth}, ${deposit.createdAt.hour}:${deposit.createdAt.minute?string("00")}
-                                        <#else>
-                                            N/A
-                                        </#if>
+                                        Created: <@formatDateTime deposit.createdAt />
                                     </div>
                                     <div style="font-size: 13px; color: var(--accent);">
                                         📧 Check your email to confirm
@@ -131,17 +120,9 @@
                                         </#if>
                                     </div>
                                     <div style="font-size: 14px; color: var(--text-secondary);">
-                                        Created:
-                                        <#if deposit.createdAt??>
-                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                            ${months[deposit.createdAt.monthValue - 1]} ${deposit.createdAt.dayOfMonth}, ${deposit.createdAt.hour}:${deposit.createdAt.minute?string("00")}
-                                        <#else>
-                                            N/A
-                                        </#if>
+                                        Created: <@formatDateTime deposit.createdAt />
                                         <#if deposit.confirmedAt??>
-                                            <br>Confirmed:
-                                            <#assign months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]>
-                                            ${months[deposit.confirmedAt.monthValue - 1]} ${deposit.confirmedAt.dayOfMonth}, ${deposit.confirmedAt.hour}:${deposit.confirmedAt.minute?string("00")}
+                                            <br>Confirmed: <@formatDateTime deposit.confirmedAt />
                                         </#if>
                                     </div>
                                 </div>

@@ -68,9 +68,7 @@
                                     </#switch>
                                 </td>
                                 <td style="font-size: 13px; color: var(--text-secondary);">
-                                    <#if deal.createdAt??>
-                                        ${deal.createdAt.toLocalDate()}
-                                    </#if>
+                                    <@formatDate deal.createdAt />
                                 </td>
                                 <td>
                                     <a href="/deals/${deal.id}" class="btn btn-primary" style="padding: 6px 14px; font-size: 12px;">View</a>
