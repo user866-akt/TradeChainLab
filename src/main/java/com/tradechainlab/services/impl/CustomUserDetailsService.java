@@ -1,4 +1,4 @@
-package com.tradechainlab.services;
+package com.tradechainlab.services.impl;
 
 import com.tradechainlab.repositories.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
