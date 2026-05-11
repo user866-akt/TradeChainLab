@@ -303,4 +303,42 @@ public class WalletService {
         return walletRepository.findByUserAndCurrency(user, currency)
                 .orElseThrow(() -> new RuntimeException("Wallet not found for " + currencyCode));
     }
+
+    @Transactional
+    public void refundDealFunds(Deal deal, User refundTo) {
+        Wallet sellerWallet = walletRepository.findByUserAndCurrencyWithLock(
+                        deal.getSeller(), deal.getSellCurrency())
+                .orElseThrow(() -> new RuntimeException("Seller wallet not found"));
+
+        if (sellerWallet.getReservedBalance().compareTo(deal.getSellAmount()) >= 0) {
+            sellerWallet.setReservedBalance(sellerWallet.getReservedBalance().subtract(deal.getSellAmount()));
+            sellerWallet.setUpdatedAt(LocalDateTime.now());
+            walletRepository.save(sellerWallet);
+        }
+
+        Wallet buyerWallet = walletRepository.findByUserAndCurrencyWithLock(
+                        deal.getBuyer(), deal.getBuyCurrency())
+                .orElseThrow(() -> new RuntimeException("Buyer wallet not found"));
+
+        if (buyerWallet.getReservedBalance().compareTo(deal.getBuyAmount()) >= 0) {
+            buyerWallet.setReservedBalance(buyerWallet.getReservedBalance().subtract(deal.getBuyAmount()));
+            buyerWallet.setUpdatedAt(LocalDateTime.now());
+            walletRepository.save(buyerWallet);
+        }
+
+        log.info("Refunded deal #{} funds: seller={}, buyer={}",
+                deal.getId(), deal.getSeller().getUsername(), deal.getBuyer().getUsername());
+    }
+
+    @Transactional
+    public void completeDisputedDeal(Deal deal) {
+        performExchange(
+                deal.getSeller().getId(),
+                deal.getSellCurrency().getCode(),
+                deal.getSellAmount(),
+                deal.getBuyer().getId(),
+                deal.getBuyCurrency().getCode(),
+                deal.getBuyAmount()
+        );
+    }
 }

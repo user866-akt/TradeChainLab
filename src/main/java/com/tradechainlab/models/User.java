@@ -49,6 +49,10 @@ public class User implements UserDetails {
     @Column(name = "email_confirm_token", unique = true, length = 255)
     private String emailConfirmToken;
 
+    @Column(name = "locked")
+    @Builder.Default
+    private Boolean locked = false;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -75,7 +79,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !locked;
     }
 
     @Override
