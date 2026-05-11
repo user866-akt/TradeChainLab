@@ -11,6 +11,9 @@
                 <a href="/wallets" class="nav-link <#if active?? && active == 'wallets'>active</#if>">Wallets</a>
                 <a href="/orders" class="nav-link <#if active?? && active == 'orders'>active</#if>">Exchange</a>
                 <a href="/deals" class="nav-link <#if active?? && active == 'deals'>active</#if>">Deals</a>
+                <#if user.admin?? && user.admin>
+                    <a href="/admin" class="nav-link <#if active?? && active?starts_with('admin')>active</#if>">Admin</a>
+                </#if>
                 <a href="/chart" class="nav-link <#if active?? && active == 'chart'>active</#if>">Chart</a>
                 <a href="/history" class="nav-link <#if active?? && active == 'history'>active</#if>">History</a>
             </#if>
