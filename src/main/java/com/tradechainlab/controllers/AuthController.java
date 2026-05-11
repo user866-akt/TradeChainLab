@@ -2,7 +2,6 @@ package com.tradechainlab.controllers;
 
 import com.tradechainlab.dto.UserRegistrationDto;
 import com.tradechainlab.models.User;
-import com.tradechainlab.services.DepositService;
 import com.tradechainlab.services.TransactionService;
 import com.tradechainlab.services.UserService;
 import jakarta.validation.Valid;
