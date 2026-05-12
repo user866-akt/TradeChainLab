@@ -1,8 +1,10 @@
 package com.tradechainlab.controllers;
 
 import com.tradechainlab.dto.OrderDto;
+import com.tradechainlab.models.Currency;
 import com.tradechainlab.models.ExchangeOrder;
 import com.tradechainlab.models.User;
+import com.tradechainlab.models.enums.OrderStatus;
 import com.tradechainlab.repositories.CurrencyRepository;
 import com.tradechainlab.services.ExchangeRateService;
 import com.tradechainlab.services.OrderService;
@@ -45,32 +47,47 @@ public class OrderController {
                             Authentication auth,
                             Model model) {
         User user = null;
+        Long userId = null;
         if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof User u) {
             user = u;
+            userId = user.getId();
             model.addAttribute("user", user);
             model.addAttribute("username", user.getUsername());
         }
-        List<ExchangeOrder> orders;
-        if (sellCurrency != null && buyCurrency != null) {
-            var sellCurr = currencyRepository.findByCode(sellCurrency).orElse(null);
-            var buyCurr = currencyRepository.findByCode(buyCurrency).orElse(null);
 
-            if (sellCurr != null && buyCurr != null) {
-                orders = orderService.getActiveOrders().stream()
-                        .filter(o -> o.getSellCurrency().getId().equals(sellCurr.getId()) &&
-                                o.getBuyCurrency().getId().equals(buyCurr.getId()))
-                        .toList();
-            } else {
-                orders = orderService.getActiveOrders();
-            }
+        List<ExchangeOrder> orders;
+
+        Long sellCurrencyId = null;
+        Long buyCurrencyId = null;
+
+        if (sellCurrency != null && !sellCurrency.isEmpty()) {
+            sellCurrencyId = currencyRepository.findByCode(sellCurrency.toUpperCase())
+                    .map(Currency::getId)
+                    .orElse(null);
+        }
+
+        if (buyCurrency != null && !buyCurrency.isEmpty()) {
+            buyCurrencyId = currencyRepository.findByCode(buyCurrency.toUpperCase())
+                    .map(Currency::getId)
+                    .orElse(null);
+        }
+        if (sellCurrencyId != null || buyCurrencyId != null) {
+            orders = orderService.findFilteredOrders(
+                    sellCurrencyId,
+                    buyCurrencyId,
+                    OrderStatus.ACTIVE,
+                    null
+            );
         } else {
             orders = orderService.getActiveOrders();
         }
+
         model.addAttribute("orders", orders);
         model.addAttribute("currencies", currencyRepository.findAll());
         model.addAttribute("selectedSell", sellCurrency);
         model.addAttribute("selectedBuy", buyCurrency);
         model.addAttribute("active", "orders");
+
         return "orders";
     }
 

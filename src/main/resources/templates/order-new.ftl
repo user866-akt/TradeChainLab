@@ -100,7 +100,7 @@
                                     name="sellCurrencyCode"
                                     class="form-control"
                                     required
-                                    onchange="updateRate()">
+                                    onchange="onCurrencyChange()">
                                 <option value="">Select currency</option>
                                 <#list currencies as c>
                                     <option value="${c.code}"
@@ -121,7 +121,7 @@
                                     name="buyCurrencyCode"
                                     class="form-control"
                                     required
-                                    onchange="updateRate()">
+                                    onchange="onCurrencyChange()">
                                 <option value="">Select currency</option>
                                 <#list currencies as c>
                                     <option value="${c.code}"
@@ -207,16 +207,11 @@
 
         async function updateRate() {
             const sellCurrency = document.getElementById('sellCurrencyCode').value;
-            const buyCurrency = document.getElementById('buyCurrencyCode').value;
-            const amount = document.getElementById('sellAmount').value;
-            const ratePreview = document.getElementById('ratePreview');
-            const currentRateDisplay = document.getElementById('currentRateDisplay');
-            const rateFrom = document.getElementById('rateFrom');
-            const rateTo = document.getElementById('rateTo');
-            const rateTarget = document.getElementById('rateTarget');
-            const conversionResult = document.getElementById('conversionResult');
-            const marketBadge = document.getElementById('marketBadge');
-            const rateInput = document.getElementById('rate');
+            const buyCurrency  = document.getElementById('buyCurrencyCode').value;
+            const amount       = document.getElementById('sellAmount').value;
+            const ratePreview  = document.getElementById('ratePreview');
+            const rateInput    = document.getElementById('rate');
+            const marketBadge  = document.getElementById('marketBadge');
 
             if (!sellCurrency || !buyCurrency || sellCurrency === buyCurrency) {
                 ratePreview.style.display = 'none';
@@ -225,71 +220,62 @@
             }
 
             try {
-                const response = await fetch(
-                    '/orders/api/rate?from=' + sellCurrency + '&to=' + buyCurrency +
-                    (amount ? '&amount=' + amount : '')
-                );
-                const data = await response.json();
+                const url = '/orders/api/rate?from=' + sellCurrency + '&to=' + buyCurrency +
+                    (amount ? '&amount=' + amount : '');
+                const data = await fetch(url).then(r => r.json());
 
                 marketRate = data.rate;
 
+                document.getElementById('currentRateDisplay').textContent = parseFloat(data.rate).toFixed(8);
+                document.getElementById('rateFrom').textContent   = sellCurrency;
+                document.getElementById('rateTo').textContent     = parseFloat(data.rate).toFixed(8);
+                document.getElementById('rateTarget').textContent = buyCurrency;
                 ratePreview.style.display = 'block';
-                currentRateDisplay.textContent = data.rate;
-                rateFrom.textContent = sellCurrency;
-                rateTo.textContent = data.rate;
-                rateTarget.textContent = buyCurrency;
 
-                if (data.converted) {
-                    conversionResult.textContent = 'You\'ll receive ~ ' + data.converted + ' ' + buyCurrency;
-                } else {
-                    conversionResult.textContent = '';
-                }
+                document.getElementById('conversionResult').textContent =
+                    data.converted ? 'You\'ll receive ~ ' + parseFloat(data.converted).toFixed(8) + ' ' + buyCurrency : '';
 
                 if (!rateInput.value || rateInput.dataset.auto === 'true') {
-                    rateInput.value = data.rate;
+                    rateInput.value = parseFloat(data.rate).toFixed(8);
                     rateInput.dataset.auto = 'true';
                 }
 
-                if (rateInput.dataset.auto === 'true') {
-                    marketBadge.style.display = 'inline-block';
-                } else {
-                    marketBadge.style.display = 'none';
-                }
+                marketBadge.style.display = rateInput.dataset.auto === 'true' ? 'inline-block' : 'none';
 
-            } catch (error) {
-                console.error('Failed to fetch rate:', error);
+            } catch (err) {
+                console.error('Failed to fetch rate:', err);
                 ratePreview.style.display = 'none';
             }
         }
 
-        function resetToMarketRate() {
-            const rateInput = document.getElementById('rate');
-            if (marketRate) {
-                rateInput.value = marketRate;
-                rateInput.dataset.auto = 'true';
-                document.getElementById('marketBadge').style.display = 'inline-block';
-            }
+        async function resetToMarketRate() {
+            document.getElementById('rate').dataset.auto = 'true';
+            await updateRate();
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const rateInput = document.getElementById('rate');
+        function onCurrencyChange() {
+            document.getElementById('rate').dataset.auto = 'true';
+            updateRate();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const rateInput   = document.getElementById('rate');
             const marketBadge = document.getElementById('marketBadge');
 
-            rateInput.addEventListener('input', function() {
+            rateInput.addEventListener('input', function () {
                 rateInput.dataset.auto = 'false';
                 marketBadge.style.display = 'none';
             });
 
             const sellCurrency = document.getElementById('sellCurrencyCode').value;
-            const buyCurrency = document.getElementById('buyCurrencyCode').value;
+            const buyCurrency  = document.getElementById('buyCurrencyCode').value;
             if (sellCurrency && buyCurrency && sellCurrency !== buyCurrency) {
                 updateRate();
             }
 
-            document.getElementById('orderForm').addEventListener('submit', function(e) {
-                const sell = document.getElementById('sellCurrencyCode').value;
-                const buy = document.getElementById('buyCurrencyCode').value;
-                if (sell === buy) {
+            document.getElementById('orderForm').addEventListener('submit', function (e) {
+                if (document.getElementById('sellCurrencyCode').value ===
+                    document.getElementById('buyCurrencyCode').value) {
                     e.preventDefault();
                     alert('Sell and buy currencies must be different');
                 }
