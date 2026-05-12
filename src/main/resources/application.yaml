@@ -82,3 +82,8 @@ logging:
     org.springframework.security: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:donqkiapi}
+  api-key: ${CLOUDINARY_API_KEY:344818727728573}
+  api-secret: ${CLOUDINARY_API_SECRET:AymNcy2tkFLpa1GxEr6GFPaPB8I}

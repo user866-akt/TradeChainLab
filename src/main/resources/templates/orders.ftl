@@ -311,12 +311,22 @@
                                 <div class="exchange-pair">
                                     <div class="currency-box">
                                         <div class="currency-amount">${order.sellAmount}</div>
-                                        <div class="currency-code">${order.sellCurrency.code}</div>
+                                        <div class="currency-code">
+                                            <#if order.sellCurrency.iconUrl??>
+                                                <img src="${order.sellCurrency.iconUrl}" alt="${order.sellCurrency.code}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 4px;">
+                                            </#if>
+                                            ${order.sellCurrency.code}
+                                        </div>
                                     </div>
                                     <div class="exchange-arrow">→</div>
                                     <div class="currency-box">
                                         <div class="currency-amount">${order.buyAmount?string("0.########")}</div>
-                                        <div class="currency-code">${order.buyCurrency.code}</div>
+                                        <div class="currency-code">
+                                            <#if order.buyCurrency.iconUrl??>
+                                                <img src="${order.buyCurrency.iconUrl}" alt="${order.buyCurrency.code}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 4px;">
+                                            </#if>
+                                            ${order.buyCurrency.code}
+                                        </div>
                                     </div>
                                 </div>
 

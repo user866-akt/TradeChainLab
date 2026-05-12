@@ -19,7 +19,7 @@
                     </div>
                 </#if>
 
-                <form action="<#if isEdit>/admin/currencies/${currency.id}<#else>/admin/currencies</#if>" method="post">
+                <form action="<#if isEdit>/admin/currencies/${currency.id}<#else>/admin/currencies</#if>" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
                     <div class="form-group">
@@ -55,13 +55,20 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="iconUrl">Icon URL (optional)</label>
-                        <input type="text"
-                               id="iconUrl"
-                               name="iconUrl"
+                        <label for="iconFile">Upload Icon</label>
+                        <#if currency?? && currency.iconUrl?? && currency.iconUrl != "">
+                            <div style="margin-bottom: 8px;">
+                                <img src="${currency.iconUrl}" alt="${currency.code}" style="width: 32px; height: 32px; vertical-align: middle;">
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 8px;">Current icon</span>
+                            </div>
+                        </#if>
+                        <input type="file"
+                               id="iconFile"
+                               name="iconFile"
                                class="form-control"
-                               value="${currency.iconUrl!''}"
-                               placeholder="/images/btc.png">
+                               accept="image/png, image/jpeg, image/svg+xml"
+                               style="padding: 8px;">
+                        <small style="color: var(--text-secondary); font-size: 12px; margin-top: 4px; display: block;">PNG, JPG or SVG. Leave empty to keep current icon.</small>
                     </div>
 
                     <div class="form-group">

@@ -30,6 +30,8 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jacksonVersion")
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.cloudinary:cloudinary-http44:1.39.0")
+    implementation("com.cloudinary:cloudinary-taglib:1.39.0")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
     implementation("io.swagger.core.v3:swagger-annotations:2.2.25")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
