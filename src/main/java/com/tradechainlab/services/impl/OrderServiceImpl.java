@@ -128,4 +128,15 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return orderRepository.findBySeller(user);
     }
+
+    @Override
+    public List<ExchangeOrder> findFilteredOrders(
+            Long sellCurrencyId,
+            Long buyCurrencyId,
+            OrderStatus status,
+            Long excludeUserId) {
+        return orderRepository.findFilteredOrders(
+                sellCurrencyId, buyCurrencyId, status, excludeUserId
+        );
+    }
 }

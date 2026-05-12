@@ -3,13 +3,16 @@ package com.tradechainlab.repositories;
 import com.tradechainlab.models.ExchangeOrder;
 import com.tradechainlab.models.User;
 import com.tradechainlab.models.enums.OrderStatus;
+import com.tradechainlab.repositories.custom.ExchangeOrderCriteriaRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface ExchangeOrderRepository extends JpaRepository<ExchangeOrder, Long> {
+public interface ExchangeOrderRepository
+        extends JpaRepository<ExchangeOrder, Long>,
+        ExchangeOrderCriteriaRepository {
 
     List<ExchangeOrder> findBySeller(User seller);
 
@@ -22,13 +25,4 @@ public interface ExchangeOrderRepository extends JpaRepository<ExchangeOrder, Lo
 
     @Query("SELECT o FROM ExchangeOrder o WHERE o.status = 'ACTIVE' AND o.seller.id <> :userId")
     List<ExchangeOrder> findActiveOrdersExcludingUser(@Param("userId") Long userId);
-
-    @Query("SELECT o FROM ExchangeOrder o WHERE o.status = 'ACTIVE' " +
-            "AND o.seller.id <> :userId " +
-            "AND o.sellCurrency.id = :sellCurrencyId " +
-            "AND o.buyCurrency.id = :buyCurrencyId")
-    List<ExchangeOrder> findActiveOrdersExcludingUser(
-            @Param("userId") Long userId,
-            @Param("sellCurrencyId") Long sellCurrencyId,
-            @Param("buyCurrencyId") Long buyCurrencyId);
 }
