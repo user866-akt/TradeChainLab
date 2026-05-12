@@ -68,7 +68,7 @@ public class CurrencyServiceImpl implements CurrencyService {
             if (type != null && !type.isBlank()) {
                 currency.setType(CurrencyType.valueOf(type.toUpperCase()));
             }
-            if (iconUrl != null) {
+            if (iconUrl != null && !iconUrl.isBlank()) {
                 currency.setIconUrl(iconUrl);
             }
             if (minAmount != null) {

@@ -2,6 +2,7 @@ package com.tradechainlab.controllers;
 
 import com.tradechainlab.models.*;
 import com.tradechainlab.services.AdminService;
+import com.tradechainlab.services.CloudinaryService;
 import com.tradechainlab.services.CurrencyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -22,10 +24,12 @@ public class AdminController {
     private static final Logger log = LoggerFactory.getLogger(AdminController.class);
     private final AdminService adminService;
     private final CurrencyService currencyService;
+    private final CloudinaryService cloudinaryService;
 
-    public AdminController(AdminService adminService, CurrencyService currencyService) {
+    public AdminController(AdminService adminService, CurrencyService currencyService, CloudinaryService cloudinaryService) {
         this.adminService = adminService;
         this.currencyService = currencyService;
+        this.cloudinaryService = cloudinaryService;
     }
 
     private User getCurrentUser(Authentication auth) {
@@ -197,15 +201,19 @@ public class AdminController {
     public String createCurrency(@RequestParam String code,
                                  @RequestParam String name,
                                  @RequestParam String type,
-                                 @RequestParam(required = false) String iconUrl,
+                                 @RequestParam(required = false) MultipartFile iconFile,
                                  @RequestParam(required = false, defaultValue = "0.000001") BigDecimal minAmount,
                                  Authentication auth,
                                  RedirectAttributes redirectAttributes) {
         try {
+            String iconUrl = null;
+            if (iconFile != null && !iconFile.isEmpty()) {
+                Map uploadResult = cloudinaryService.upload(iconFile);
+                iconUrl = (String) uploadResult.get("secure_url");
+            }
             currencyService.create(code, name, type, iconUrl, minAmount);
             redirectAttributes.addFlashAttribute("success", "Currency " + code + " created");
         } catch (Exception e) {
-            log.error("Failed to create currency: {}", e.getMessage());
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/currencies";
@@ -231,11 +239,16 @@ public class AdminController {
                                  @RequestParam String code,
                                  @RequestParam String name,
                                  @RequestParam String type,
-                                 @RequestParam(required = false) String iconUrl,
+                                 @RequestParam(required = false) MultipartFile iconFile,
                                  @RequestParam(required = false, defaultValue = "0.000001") BigDecimal minAmount,
                                  Authentication auth,
                                  RedirectAttributes redirectAttributes) {
         try {
+            String iconUrl = null;
+            if (iconFile != null && !iconFile.isEmpty()) {
+                Map uploadResult = cloudinaryService.upload(iconFile);
+                iconUrl = (String) uploadResult.get("secure_url");
+            }
             currencyService.update(id, code, name, type, iconUrl, minAmount);
             redirectAttributes.addFlashAttribute("success", "Currency updated");
         } catch (Exception e) {

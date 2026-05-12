@@ -58,7 +58,7 @@
                                 <td style="color: var(--text-secondary);">${c.minAmount}</td>
                                 <td>
                                     <#if c.iconUrl??>
-                                        <span style="color: var(--text-muted); font-size: 12px;">${c.iconUrl}</span>
+                                        <img src="${c.iconUrl}" alt="${c.code}" style="width: 28px; height: 28px; border-radius: 4px;">
                                     <#else>
                                         <span style="color: var(--text-muted);">-</span>
                                     </#if>
@@ -66,7 +66,7 @@
                                 <td>
                                     <div style="display: flex; gap: 8px;">
                                         <a href="/admin/currencies/${c.id}/edit" class="btn btn-outline" style="padding: 6px 14px; font-size: 12px;">Edit</a>
-                                        <form action="/admin/currencies/${c.id}/delete" method="post" onsubmit="return confirm('Delete ${c.code}?')">
+                                        <form action="/admin/currencies/${c.id}/delete" method="post" onsubmit="return confirm('Delete ${c.code}?')" style="margin: 0;">
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             <button type="submit" class="btn btn-outline" style="padding: 6px 14px; font-size: 12px; color: var(--danger); border-color: var(--danger);">Delete</button>
                                         </form>
