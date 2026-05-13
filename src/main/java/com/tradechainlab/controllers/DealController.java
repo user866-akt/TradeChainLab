@@ -1,8 +1,15 @@
 package com.tradechainlab.controllers;
 
 import com.tradechainlab.models.Deal;
+import com.tradechainlab.models.Dispute;
 import com.tradechainlab.models.User;
+import com.tradechainlab.models.enums.DealStatus;
+import com.tradechainlab.models.enums.DisputeStatus;
+import com.tradechainlab.repositories.DealRepository;
+import com.tradechainlab.repositories.DisputeRepository;
+import com.tradechainlab.repositories.UserRepository;
 import com.tradechainlab.services.DealService;
+import com.tradechainlab.services.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -20,9 +27,21 @@ public class DealController {
     private static final Logger log = LoggerFactory.getLogger(DealController.class);
 
     private final DealService dealService;
+    private final DealRepository dealRepository;
+    private final DisputeRepository disputeRepository;
+    private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
-    public DealController(DealService dealService) {
+    public DealController(DealService dealService,
+                          DealRepository dealRepository,
+                          DisputeRepository disputeRepository,
+                          UserRepository userRepository,
+                          NotificationService notificationService) {
         this.dealService = dealService;
+        this.dealRepository = dealRepository;
+        this.disputeRepository = disputeRepository;
+        this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @PostMapping("/respond/{orderId}")
@@ -96,6 +115,57 @@ public class DealController {
             redirectAttributes.addFlashAttribute("success", "Deal confirmed!");
         } catch (Exception e) {
             log.error("Failed to confirm deal #{}: {}", id, e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/deals/" + id;
+    }
+
+    @PostMapping("/{id}/dispute")
+    public String openDispute(@PathVariable Long id,
+                              @RequestParam String reason,
+                              Authentication auth,
+                              RedirectAttributes redirectAttributes) {
+
+        if (auth == null || !auth.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        try {
+            Long userId = ((User) auth.getPrincipal()).getId();
+            Deal deal = dealService.getDeal(id);
+
+            if (!deal.getBuyer().getId().equals(userId) && !deal.getSeller().getId().equals(userId)) {
+                throw new SecurityException("You are not a participant of this deal");
+            }
+
+            Dispute existingDispute = disputeRepository.findByDeal(deal).orElse(null);
+            if (existingDispute != null) {
+                if (existingDispute.isOpen()) {
+                    redirectAttributes.addFlashAttribute("error", "Dispute is already open for this deal.");
+                    return "redirect:/deals/" + id;
+                } else {
+                    disputeRepository.delete(existingDispute);
+                }
+            }
+
+            User openedBy = userRepository.findById(userId).orElseThrow();
+
+            Dispute dispute = Dispute.builder()
+                    .deal(deal)
+                    .openedBy(openedBy)
+                    .reason(reason)
+                    .status(DisputeStatus.OPEN)
+                    .build();
+
+            dispute = disputeRepository.save(dispute);
+            deal.setStatus(DealStatus.DISPUTED);
+            dealRepository.save(deal);
+            notificationService.onDealDisputed(dispute);
+
+            redirectAttributes.addFlashAttribute("success", "Dispute opened. Admin will review it shortly.");
+        } catch (Exception e) {
+            log.error("Failed to open dispute for deal #{}: {}", id, e.getMessage());
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
