@@ -206,20 +206,23 @@ public class OrderController {
             @RequestParam String to,
             @RequestParam(required = false) BigDecimal amount) {
 
-        BigDecimal rate = exchangeRateService.getRate(from, to);
+        try {
+            BigDecimal rate = exchangeRateService.getRate(from, to);
+            Map<String, Object> response = new java.util.HashMap<>();
+            response.put("from", from);
+            response.put("to", to);
+            response.put("rate", rate);
 
-        Map<String, Object> response = new java.util.HashMap<>();
-        response.put("from", from);
-        response.put("to", to);
-        response.put("rate", rate);
+            if (amount != null && rate.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal converted = amount.multiply(rate).setScale(8, java.math.RoundingMode.HALF_UP);
+                response.put("amount", amount);
+                response.put("converted", converted);
+            }
 
-        if (amount != null && rate.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal converted = amount.multiply(rate).setScale(8, java.math.RoundingMode.HALF_UP);
-            response.put("amount", amount);
-            response.put("converted", converted);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
-
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/my")

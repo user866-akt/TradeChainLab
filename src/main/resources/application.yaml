@@ -76,12 +76,16 @@ springdoc:
 
 logging:
   level:
-    com.tradechainlab: DEBUG
-    org.springframework.web: INFO
-    org.hibernate.SQL: DEBUG
-    org.springframework.security: DEBUG
+    com.tradechainlab.controllers: INFO
+    com.tradechainlab.services: DEBUG
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+    org.springframework.security: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+  file:
+    path: logs
+    name: logs/tradechainlab.log
 
 cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:donqkiapi}

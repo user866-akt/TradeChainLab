@@ -46,7 +46,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index", "/register", "/login", "/confirm",
-                                "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                                "/css/**", "/js/**", "/images/**", "/favicon.ico",
+                                "/api/**", "/api-docs/**", "/swagger-ui/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

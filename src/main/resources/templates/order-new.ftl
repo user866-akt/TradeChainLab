@@ -242,9 +242,9 @@
 
                 marketBadge.style.display = rateInput.dataset.auto === 'true' ? 'inline-block' : 'none';
 
-            } catch (err) {
-                console.error('Failed to fetch rate:', err);
-                ratePreview.style.display = 'none';
+            } catch (error) {
+                document.getElementById('currentRateDisplay').textContent = 'Error loading rate';
+                document.getElementById('ratePreview').style.display = 'block';
             }
         }
 

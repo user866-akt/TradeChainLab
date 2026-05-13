@@ -56,17 +56,20 @@ public class WalletController {
             Authentication auth) {
 
         if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(401).build();
+            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
         }
 
-        User user = (User) auth.getPrincipal();
-        BigDecimal total = walletService.getTotalBalanceInCurrency(user.getId(), currency);
-
-        return ResponseEntity.ok(Map.of(
-                "amount", total,
-                "currency", currency,
-                "formatted", formatCurrency(total, currency)
-        ));
+        try {
+            User user = (User) auth.getPrincipal();
+            BigDecimal total = walletService.getTotalBalanceInCurrency(user.getId(), currency);
+            return ResponseEntity.ok(Map.of(
+                    "amount", total,
+                    "currency", currency,
+                    "formatted", formatCurrency(total, currency)
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("error", "Failed to calculate balance"));
+        }
     }
 
     private String formatCurrency(BigDecimal amount, String currency) {
