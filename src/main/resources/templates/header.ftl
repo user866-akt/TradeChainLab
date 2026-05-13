@@ -205,7 +205,7 @@
                 updateBadge(data.count);
                 renderNotificationList(data.latest);
             } catch (error) {
-                console.error('Failed to load notifications:', error);
+                document.getElementById('notificationList').innerHTML = '<div class="notification-empty">Failed to load notifications</div>';
             }
         }
 

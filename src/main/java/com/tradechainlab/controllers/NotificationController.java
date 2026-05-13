@@ -46,24 +46,28 @@ public class NotificationController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> getUnreadCount(Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(401).build();
+            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
         }
 
-        User user = (User) auth.getPrincipal();
-        long count = notificationService.getUnreadCount(user.getId());
-        List<Notification> latest = notificationService.getLatestNotifications(user.getId(), 5);
+        try {
+            User user = (User) auth.getPrincipal();
+            long count = notificationService.getUnreadCount(user.getId());
+            List<Notification> latest = notificationService.getLatestNotifications(user.getId(), 5);
 
-        return ResponseEntity.ok(Map.of(
-                "count", count,
-                "latest", latest.stream().map(n -> Map.of(
-                        "id", n.getId(),
-                        "title", n.getTitle(),
-                        "message", n.getMessage(),
-                        "type", n.getType().name(),
-                        "createdAt", n.getCreatedAt().toString(),
-                        "isRead", n.getIsRead()
-                )).toList()
-        ));
+            return ResponseEntity.ok(Map.of(
+                    "count", count,
+                    "latest", latest.stream().map(n -> Map.of(
+                            "id", n.getId(),
+                            "title", n.getTitle(),
+                            "message", n.getMessage(),
+                            "type", n.getType().name(),
+                            "createdAt", n.getCreatedAt().toString(),
+                            "isRead", n.getIsRead()
+                    )).toList()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("error", "Failed to load notifications"));
+        }
     }
 
     @PostMapping("/{id}/read")

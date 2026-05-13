@@ -1,0 +1,87 @@
+@baseUrl = http://localhost:8080
+@sessionId = скопированный_JSESSIONID
+
+### 1. Получить все валюты
+GET {{baseUrl}}/api/currencies
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+### 2. Получить валюту по ID
+GET {{baseUrl}}/api/currencies/1
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+### 3. Создать валюту
+POST {{baseUrl}}/api/currencies
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+{
+  "code": "TEST",
+  "name": "TESTCOIN",
+  "type": "CRYPTO",
+  "minAmount": 0.01
+}
+
+### 4. Обновить валюту
+PUT {{baseUrl}}/api/currencies/9
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+{
+  "code": "TEST",
+  "name": "TESTCOIN Updated",
+  "type": "CRYPTO",
+  "minAmount": 0.1
+}
+
+### 5. Удалить валюту
+DELETE {{baseUrl}}/api/currencies/9
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+### 6. Дубликат (ожидается 400)
+POST {{baseUrl}}/api/currencies
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+{
+  "code": "BTC",
+  "name": "Bitcoin Duplicate",
+  "type": "CRYPTO"
+}
+
+### 7. Несуществующая (ожидается 404)
+GET {{baseUrl}}/api/currencies/99999
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+### 8. Без полей (ожидается 400)
+POST {{baseUrl}}/api/currencies
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+{
+  "code": "BAD"
+}
+
+### 9. Обновить несуществующую (ожидается 404)
+PUT {{baseUrl}}/api/currencies/99999
+Content-Type: application/json
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}
+
+{
+  "code": "XXX",
+  "name": "Ghost",
+  "type": "CRYPTO"
+}
+
+### 10. Удалить несуществующую (ожидается 404)
+DELETE {{baseUrl}}/api/currencies/99999
+Accept: application/json
+Cookie: JSESSIONID={{sessionId}}

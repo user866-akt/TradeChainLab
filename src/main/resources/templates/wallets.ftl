@@ -114,7 +114,10 @@
                     const response = await fetch('/wallets/api/total-balance?currency=' + currencyCode);
 
                     if (!response.ok) {
-                        throw new Error('Failed to fetch balance');
+                        const errorData = await response.json();
+                        displayElement.innerHTML = '<span style="color: var(--danger); font-size: 16px;">Error: ' + (errorData.error || 'Failed to load') + '</span>';
+                        selector.disabled = false;
+                        return;
                     }
 
                     const data = await response.json();
