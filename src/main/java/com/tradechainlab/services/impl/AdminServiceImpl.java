@@ -16,7 +16,7 @@ import java.util.*;
 @Service
 public class AdminServiceImpl implements AdminService {
 
-    private static final Logger log = LoggerFactory.getLogger(AdminService.class);
+    private static final Logger log = LoggerFactory.getLogger(AdminServiceImpl.class);
 
     private final UserRepository userRepository;
     private final DealRepository dealRepository;
@@ -160,13 +160,22 @@ public class AdminServiceImpl implements AdminService {
             }
             case "CLOSE" -> {
                 dispute.close(adminComment);
+                if (deal.bothConfirmed()) {
+                    deal.setStatus(DealStatus.READY_FOR_EXCHANGE);
+                } else if (deal.getBuyerConfirmed()) {
+                    deal.setStatus(DealStatus.AWAITING_SELLER);
+                } else if (deal.getSellerConfirmed()) {
+                    deal.setStatus(DealStatus.AWAITING_BUYER);
+                } else {
+                    deal.setStatus(DealStatus.AWAITING_PARTIES);
+                }
                 notificationService.notify(deal.getBuyer(), NotificationType.DISPUTE_RESOLVED,
                         "Dispute #" + dispute.getId() + " closed",
-                        "Dispute closed by admin. Deal continues.",
+                        "Dispute closed by admin. Deal continues. You can now proceed.",
                         "/deals/" + deal.getId(), null);
                 notificationService.notify(deal.getSeller(), NotificationType.DISPUTE_RESOLVED,
                         "Dispute #" + dispute.getId() + " closed",
-                        "Dispute closed by admin. Deal continues.",
+                        "Dispute closed by admin. Deal continues. You can now proceed.",
                         "/deals/" + deal.getId(), null);
             }
             default -> throw new IllegalArgumentException("Invalid resolution: " + resolution);

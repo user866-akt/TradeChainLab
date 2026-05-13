@@ -237,7 +237,9 @@ public class ExchangeRateServiceImpl implements ExchangeRateService {
                     for (Map.Entry<String, List<CoinInfo>> entry : symbolMap.entrySet()) {
                         String symbol = entry.getKey();
                         List<CoinInfo> coins = entry.getValue();
-                        String expectedName = getExpectedNameForSymbol(symbol);
+
+                        Currency dbCurrency = currencyRepository.findByCode(symbol).orElse(null);
+                        String expectedName = dbCurrency != null ? dbCurrency.getName() : symbol;
 
                         boolean found = false;
                         for (CoinInfo coin : coins) {
@@ -341,22 +343,6 @@ public class ExchangeRateServiceImpl implements ExchangeRateService {
     private boolean matchesName(String coinId, String expectedName) {
         return coinId.toLowerCase().contains(expectedName.toLowerCase().replace(" ", "-")) ||
                 expectedName.toLowerCase().contains(coinId.toLowerCase());
-    }
-
-    private String getExpectedNameForSymbol(String symbol) {
-        return switch (symbol) {
-            case "BTC"  -> "Bitcoin";
-            case "ETH"  -> "Ethereum";
-            case "USDT" -> "Tether";
-            case "USDC" -> "USDC";
-            case "BNB"  -> "BNB";
-            case "XRP"  -> "XRP";
-            case "ADA"  -> "Cardano";
-            case "SOL"  -> "Solana";
-            case "DOGE" -> "Dogecoin";
-            case "DOT"  -> "Polkadot";
-            default     -> symbol;
-        };
     }
 
     @Override

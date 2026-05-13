@@ -336,10 +336,25 @@
                     </div>
                 </#if>
 
+                <#if deal.disputed>
+                    <div style="text-align: center; padding: 20px;">
+                        <span style="font-size: 48px;">🚨</span>
+                        <h3 style="color: var(--danger); margin-top: 12px;">Deal is under review</h3>
+                        <p style="color: var(--text-secondary); margin-top: 8px;">An admin is reviewing this dispute. Please wait for resolution.</p>
+                    </div>
+                </#if>
+
                 <#if deal.completed>
                     <div style="text-align: center; padding: 20px;">
                         <span style="font-size: 48px;">🎉</span>
                         <h3 style="color: var(--success); margin-top: 12px;">Deal Completed Successfully!</h3>
+                    </div>
+                </#if>
+
+                <#if deal.cancelled>
+                    <div style="text-align: center; padding: 20px;">
+                        <span style="font-size: 48px;">❌</span>
+                        <h3 style="color: var(--danger); margin-top: 12px;">Deal Cancelled</h3>
                     </div>
                 </#if>
 
