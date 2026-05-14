@@ -209,57 +209,36 @@ public class ExchangeRateServiceImpl implements ExchangeRateService {
     }
 
     private void loadCoinGeckoIds() {
-        try {
-            Request request = new Request.Builder()
-                    .url(COINGECKO_COINS_LIST_URL)
-                    .header("Accept", "application/json")
-                    .build();
+        Map<String, Currency> dbCurrencies = currencyRepository.findAll().stream()
+                .collect(Collectors.toMap(c -> c.getCode().toUpperCase(), c -> c));
 
-            try (Response response = httpClient.newCall(request).execute()) {
-                if (!response.isSuccessful() || response.body() == null) {
-                    log.warn("CoinGecko coins list API error: HTTP {}", response.code());
-                    return;
-                }
+        try (Response response = httpClient.newCall(new Request.Builder()
+                .url(COINGECKO_COINS_LIST_URL).header("Accept", "application/json").build()).execute()) {
+            if (!response.isSuccessful() || response.body() == null) return;
 
-                String body = response.body().string();
-                JsonNode coinsArray = objectMapper.readTree(body);
-                Map<String, List<CoinInfo>> symbolMap = new HashMap<>();
+            JsonNode arr = objectMapper.readTree(response.body().string());
+            Map<String, List<CoinInfo>> map = new HashMap<>();
 
-                if (coinsArray.isArray()) {
-                    for (JsonNode coinNode : coinsArray) {
-                        String id     = coinNode.get("id").asText();
-                        String symbol = coinNode.get("symbol").asText().toUpperCase();
-                        String name   = coinNode.get("name").asText();
-                        symbolMap.computeIfAbsent(symbol, k -> new ArrayList<>())
-                                .add(new CoinInfo(id, name));
-                    }
+            if (arr.isArray()) {
+                arr.forEach(n -> map.computeIfAbsent(
+                        n.get("symbol").asText().toUpperCase(),
+                        k -> new ArrayList<>()
+                ).add(new CoinInfo(n.get("id").asText(), n.get("name").asText())));
 
-                    for (Map.Entry<String, List<CoinInfo>> entry : symbolMap.entrySet()) {
-                        String symbol = entry.getKey();
-                        List<CoinInfo> coins = entry.getValue();
-
-                        Currency dbCurrency = currencyRepository.findByCode(symbol).orElse(null);
-                        String expectedName = dbCurrency != null ? dbCurrency.getName() : symbol;
-
-                        boolean found = false;
-                        for (CoinInfo coin : coins) {
-                            if (coin.name.equalsIgnoreCase(expectedName)) {
-                                coinIdMapping.put(symbol, coin.id);
-                                found = true;
-                                break;
-                            }
-                        }
-
-                        if (!found && !coins.isEmpty()) {
-                            coinIdMapping.put(symbol, coins.get(0).id);
-                        }
-                    }
-
-                    log.info("Loaded {} coin ID mappings from CoinGecko", coinIdMapping.size());
-                }
+                map.forEach((sym, coins) -> {
+                    Currency db = dbCurrencies.get(sym);
+                    String target = db != null ? db.getName() : sym;
+                    coins.stream()
+                            .filter(c -> c.name.equalsIgnoreCase(target))
+                            .findFirst()
+                            .ifPresentOrElse(
+                                    c -> coinIdMapping.put(sym, c.id),
+                                    () -> coinIdMapping.put(sym, coins.get(0).id)
+                            );
+                });
             }
-        } catch (Exception e) {
-            log.error("Failed to load CoinGecko coin list: {}", e.getMessage());
+        } catch (IOException e) {
+            log.error("CoinGecko list error: {}", e.getMessage());
         }
     }
 

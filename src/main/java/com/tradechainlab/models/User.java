@@ -89,7 +89,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return emailConfirmed;
+        return locked == null || !locked;
     }
 
     public boolean isAdmin() {

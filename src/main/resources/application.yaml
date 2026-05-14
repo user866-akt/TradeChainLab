@@ -3,17 +3,16 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/TradeChainLab
-    username: postgres
-    password: 7777
-    driver-class-name: org.postgresql.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/TradeChainLab}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:7777}
 
   jpa:
     database: POSTGRESQL
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -58,8 +57,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME:hubeevamir@gmail.com}
-    password: ${MAIL_PASSWORD:gpng tiiv hrjc cacx}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -79,7 +78,6 @@ logging:
     com.tradechainlab.controllers: INFO
     com.tradechainlab.services: DEBUG
     org.springframework.web: WARN
-    org.hibernate.SQL: WARN
     org.springframework.security: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
@@ -88,6 +86,6 @@ logging:
     name: logs/tradechainlab.log
 
 cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME:donqkiapi}
-  api-key: ${CLOUDINARY_API_KEY:344818727728573}
-  api-secret: ${CLOUDINARY_API_SECRET:AymNcy2tkFLpa1GxEr6GFPaPB8I}
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}
