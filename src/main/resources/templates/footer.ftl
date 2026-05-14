@@ -10,21 +10,18 @@
             </div>
             <div class="footer-links">
                 <h4>Product</h4>
-                <a href="#">Exchange</a>
-                <a href="#">Wallets</a>
-                <a href="#">API</a>
+                <a href="/orders">Exchange</a>
+                <a href="/wallets">Wallets</a>
+                <a href="/api-docs">API</a>
             </div>
             <div class="footer-links">
                 <h4>Company</h4>
-                <a href="#">About</a>
-                <a href="#">Careers</a>
-                <a href="#">Blog</a>
+                <a href="/terms">Условия использования</a>
+                <a href="/privacy">Конфиденциальность</a>
             </div>
             <div class="footer-links">
                 <h4>Support</h4>
-                <a href="#">Help Center</a>
-                <a href="#">Contact</a>
-                <a href="#">Security</a>
+                <a href="https://github.com" target="_blank">GitHub</a>
             </div>
         </div>
         <div class="footer-bottom">
