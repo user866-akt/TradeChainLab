@@ -52,7 +52,7 @@
                                     </td>
                                     <td style="max-width: 300px;">
                                         <#if tx.description??>
-                                            <span style="color: var(--text-secondary);">${tx.description}</span>
+                                            <span style="color: var(--text-secondary);">${tx.description?html}</span>
                                         <#else>
                                             <span style="color: var(--text-muted);">-</span>
                                         </#if>

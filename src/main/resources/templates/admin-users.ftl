@@ -37,12 +37,12 @@
                         <tr>
                             <td style="color: var(--accent); font-weight: 600;">#${u.id}</td>
                             <td style="color: var(--white); font-weight: 500;">
-                                ${u.username}
+                                ${u.username?html}
                                 <#if u.id == user.id>
                                     <span style="color: var(--accent); font-size: 12px; margin-left: 4px;">(You)</span>
                                 </#if>
                             </td>
-                            <td style="color: var(--text-secondary);">${u.email}</td>
+                            <td style="color: var(--text-secondary);">${u.email?html}</td>
                             <td>
                                 <#if u.admin>
                                     <span class="badge badge-warning">ADMIN</span>

@@ -31,13 +31,13 @@
                             <tr>
                                 <td style="font-weight: 600; color: var(--accent);">#${order.id}</td>
                                 <td>
-                                    ${order.sellAmount} ${order.sellCurrency.code}
+                                    ${order.sellAmount} ${order.sellCurrency.code?html}
                                 </td>
                                 <td>
-                                    ${order.buyAmount?string("0.########")} ${order.buyCurrency.code}
+                                    ${order.buyAmount?string("0.########")} ${order.buyCurrency.code?html}
                                 </td>
                                 <td>
-                                    1 ${order.sellCurrency.code} ≈ ${(order.buyAmount / order.sellAmount)?string("0.########")} ${order.buyCurrency.code}
+                                    1 ${order.sellCurrency.code?html} ≈ ${(order.buyAmount / order.sellAmount)?string("0.########")} ${order.buyCurrency.code?html}
                                 </td>
                                 <td>
                                     <#switch order.status>

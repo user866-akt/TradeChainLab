@@ -5,7 +5,7 @@
             <div class="card fade-in" style="max-width: 600px; margin: 0 auto;">
                 <div style="margin-bottom: 24px;">
                     <h1 style="color: var(--white); margin-bottom: 8px;">
-                        <#if isEdit>Edit ${currency.code}<#else>Add Currency</#if>
+                        <#if isEdit>Edit ${currency.code?html}<#else>Add Currency</#if>
                     </h1>
                     <p style="color: var(--text-secondary);">
                         <#if isEdit>Update currency details<#else>Add a new currency to the system</#if>
@@ -15,7 +15,7 @@
                 <#if error??>
                     <div class="alert alert-error" style="margin-bottom: 24px;">
                         <span>⚠️</span>
-                        <span>${error}</span>
+                        <span>${error?html}</span>
                     </div>
                 </#if>
 
@@ -58,7 +58,7 @@
                         <label for="iconFile">Upload Icon</label>
                         <#if currency?? && currency.iconUrl?? && currency.iconUrl != "">
                             <div style="margin-bottom: 8px;">
-                                <img src="${currency.iconUrl}" alt="${currency.code}" style="width: 32px; height: 32px; vertical-align: middle;">
+                                <img src="${currency.iconUrl}" alt="${currency.code?html}" style="width: 32px; height: 32px; vertical-align: middle;">
                                 <span style="color: var(--text-muted); font-size: 12px; margin-left: 8px;">Current icon</span>
                             </div>
                         </#if>

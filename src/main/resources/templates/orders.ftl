@@ -286,7 +286,7 @@
                                     </div>
                                     <div>
                                         <div class="seller-name">
-                                            ${order.seller.username}
+                                            ${order.seller.username?html}
                                             <#if user?? && order.seller.id == user.id>
                                                 <span style="color: var(--accent); font-size: 13px; margin-left: 4px;">(You)</span>
                                             </#if>
@@ -333,7 +333,7 @@
                                 <#if order.comment?? && order.comment != "">
                                     <div class="order-comment">
                                         <div class="comment-label">💬 Seller's comment</div>
-                                        <div class="comment-text">"${order.comment}"</div>
+                                        <div class="comment-text">"${order.comment?html}"</div>
                                     </div>
                                 </#if>
 

@@ -125,7 +125,7 @@
                     </div>
                     <div>
                         <div style="color: var(--white); font-weight: 600; font-size: 18px;">
-                            ${order.seller.username}
+                            ${order.seller.username?html}
                         </div>
                         <div style="color: var(--text-secondary); font-size: 13px;">
                             <#if order.seller.createdAt??>
@@ -180,7 +180,7 @@
                     <#if order.comment?? && order.comment != "">
                         <div class="info-row" style="flex-direction: column; gap: 8px;">
                             <span class="info-label">Comment</span>
-                            <span class="info-value" style="font-style: italic;">"${order.comment}"</span>
+                            <span class="info-value" style="font-style: italic;">"${order.comment?html}"</span>
                         </div>
                     </#if>
                 </div>

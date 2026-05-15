@@ -86,7 +86,7 @@
                 <#if error??>
                     <div class="alert alert-error">
                         <span>⚠️</span>
-                        <span>${error}</span>
+                        <span>${error?html}</span>
                     </div>
                 </#if>
 

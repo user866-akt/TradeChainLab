@@ -92,7 +92,7 @@
                 <#if registerError??>
                     <div class="alert alert-error">
                         <span>⚠️</span>
-                        <span>${registerError}</span>
+                        <span>${registerError?html}</span>
                     </div>
                 </#if>
 

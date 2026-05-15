@@ -40,7 +40,7 @@
                                 <td>
                                     <a href="/deals/${dispute.deal.id}" style="color: var(--accent);">Deal #${dispute.deal.id}</a>
                                 </td>
-                                <td style="color: var(--white);">${dispute.openedBy.username}</td>
+                                <td style="color: var(--white);">${dispute.openedBy.username?html}</td>
                                 <td style="max-width: 250px;">
                                     <span style="color: var(--text-secondary); font-size: 13px;">
                                         ${dispute.reason?substring(0, (dispute.reason?length < 100)?then(dispute.reason?length, 100))}<#if dispute.reason?length gt 100>...</#if>

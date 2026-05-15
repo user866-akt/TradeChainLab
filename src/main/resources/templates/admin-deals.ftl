@@ -40,8 +40,8 @@
                         <#list deals as deal>
                             <tr>
                                 <td style="color: var(--accent); font-weight: 600;">#${deal.id}</td>
-                                <td style="color: var(--white);">${deal.buyer.username}</td>
-                                <td style="color: var(--white);">${deal.seller.username}</td>
+                                <td style="color: var(--white);">${deal.buyer.username?html}</td>
+                                <td style="color: var(--white);">${deal.seller.username?html}</td>
                                 <td>${deal.sellAmount} ${deal.sellCurrency.code}</td>
                                 <td>${deal.buyAmount?string("0.########")} ${deal.buyCurrency.code}</td>
                                 <td>

@@ -6,7 +6,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
                     <div>
                         <h1 style="color: var(--white); margin-bottom: 4px;">
-                            ${targetUser.username}
+                            ${targetUser.username?html}
                             <#if targetUser.admin>
                                 <span class="badge badge-warning" style="margin-left: 8px;">ADMIN</span>
                             </#if>
@@ -19,13 +19,13 @@
                 <#if success??>
                     <div class="alert alert-success fade-in" style="margin-bottom: 24px;">
                         <span>✅</span>
-                        <span>${success}</span>
+                        <span>${success?html}</span>
                     </div>
                 </#if>
                 <#if error??>
                     <div class="alert alert-error fade-in" style="margin-bottom: 24px;">
                         <span>⚠️</span>
-                        <span>${error}</span>
+                        <span>${error?html}</span>
                     </div>
                 </#if>
 
@@ -34,11 +34,11 @@
                         <div style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">Account Info</div>
                         <div style="margin-bottom: 12px;">
                             <span style="color: var(--text-muted); font-size: 12px;">Username</span><br>
-                            <span style="color: var(--white); font-weight: 600;">${targetUser.username}</span>
+                            <span style="color: var(--white); font-weight: 600;">${targetUser.username?html}</span>
                         </div>
                         <div style="margin-bottom: 12px;">
                             <span style="color: var(--text-muted); font-size: 12px;">Email</span><br>
-                            <span style="color: var(--white);">${targetUser.email}</span>
+                            <span style="color: var(--white);">${targetUser.email?html}</span>
                         </div>
                         <div style="margin-bottom: 12px;">
                             <span style="color: var(--text-muted); font-size: 12px;">Role</span><br>

@@ -199,12 +199,12 @@
                     </div>
                     <div class="notif-body">
                         <div class="notif-title">
-                            ${notification.title}
+                            ${notification.title?html}
                             <#if !isReadBool>
                                 <span class="badge badge-warning" style="margin-left: 8px; font-size: 10px;">NEW</span>
                             </#if>
                         </div>
-                        <div class="notif-message">${notification.message}</div>
+                        <div class="notif-message">${notification.message?html}</div>
                         <div class="notif-meta">
                             <span class="notif-time">
                                 ${notification.createdAt.hour?string("00")}:${notification.createdAt.minute?string("00")} · <@formatDate notification.createdAt />

@@ -32,9 +32,9 @@
                                 </td>
                                 <td>
                                     <#if user?? && deal.buyer.id == user.id>
-                                        ${deal.seller.username}
+                                        ${deal.seller.username?html}
                                     <#else>
-                                        ${deal.buyer.username}
+                                        ${deal.buyer.username?html}
                                     </#if>
                                 </td>
                                 <td>

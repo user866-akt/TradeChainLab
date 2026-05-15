@@ -24,8 +24,8 @@
                         <div style="width: 80px; height: 80px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
                             <span style="font-size: 36px; color: var(--black); font-weight: 600;">${username?substring(0,1)?upper_case}</span>
                         </div>
-                        <h3 style="color: var(--white); margin-bottom: 4px;">${username}</h3>
-                        <p style="color: var(--text-secondary);">${email}</p>
+                        <h3 style="color: var(--white); margin-bottom: 4px;">${username?html}</h3>
+                        <p style="color: var(--text-secondary);">${email?html}</p>
 
                         <div style="margin-top: 16px;">
                             <#if emailConfirmed?? && emailConfirmed>
@@ -65,13 +65,13 @@
                     <#if success??>
                         <div class="alert alert-success">
                             <span>✅</span>
-                            <span>${success}</span>
+                            <span>${success?html}</span>
                         </div>
                     </#if>
                     <#if error??>
                         <div class="alert alert-error">
                             <span>⚠️</span>
-                            <span>${error}</span>
+                            <span>${error?html}</span>
                         </div>
                     </#if>
 

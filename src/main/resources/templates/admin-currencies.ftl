@@ -18,13 +18,13 @@
             <#if success??>
                 <div class="alert alert-success fade-in" style="margin-bottom: 24px;">
                     <span>✅</span>
-                    <span>${success}</span>
+                    <span>${success?html}</span>
                 </div>
             </#if>
             <#if error??>
                 <div class="alert alert-error fade-in" style="margin-bottom: 24px;">
                     <span>⚠️</span>
-                    <span>${error}</span>
+                    <span>${error?html}</span>
                 </div>
             </#if>
 
@@ -46,8 +46,8 @@
                         <#list currencies as c>
                             <tr>
                                 <td style="color: var(--accent); font-weight: 600;">#${c.id}</td>
-                                <td style="color: var(--white); font-weight: 600;">${c.code}</td>
-                                <td style="color: var(--white);">${c.name}</td>
+                                <td style="color: var(--white); font-weight: 600;">${c.code?html}</td>
+                                <td style="color: var(--white);">${c.name?html}</td>
                                 <td>
                                     <#if c.crypto>
                                         <span class="badge badge-info">CRYPTO</span>
@@ -58,7 +58,7 @@
                                 <td style="color: var(--text-secondary);">${c.minAmount}</td>
                                 <td>
                                     <#if c.iconUrl??>
-                                        <img src="${c.iconUrl}" alt="${c.code}" style="width: 28px; height: 28px; border-radius: 4px;">
+                                        <img src="${c.iconUrl}" alt="${c.code?html}" style="width: 28px; height: 28px; border-radius: 4px;">
                                     <#else>
                                         <span style="color: var(--text-muted);">-</span>
                                     </#if>
@@ -66,7 +66,7 @@
                                 <td>
                                     <div style="display: flex; gap: 8px;">
                                         <a href="/admin/currencies/${c.id}/edit" class="btn btn-outline" style="padding: 6px 14px; font-size: 12px;">Edit</a>
-                                        <form action="/admin/currencies/${c.id}/delete" method="post" onsubmit="return confirm('Delete ${c.code}?')" style="margin: 0;">
+                                        <form action="/admin/currencies/${c.id}/delete" method="post" onsubmit="return confirm('Delete ${c.code?html}?')" style="margin: 0;">
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             <button type="submit" class="btn btn-outline" style="padding: 6px 14px; font-size: 12px; color: var(--danger); border-color: var(--danger);">Delete</button>
                                         </form>

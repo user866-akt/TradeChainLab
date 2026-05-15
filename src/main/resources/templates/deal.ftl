@@ -205,13 +205,13 @@
                 <#if success??>
                     <div class="alert alert-success fade-in" style="margin-bottom: 24px;">
                         <span>✅</span>
-                        <span>${success}</span>
+                        <span>${success?html}</span>
                     </div>
                 </#if>
                 <#if error??>
                     <div class="alert alert-error fade-in" style="margin-bottom: 24px;">
                         <span>⚠️</span>
-                        <span>${error}</span>
+                        <span>${error?html}</span>
                     </div>
                 </#if>
 

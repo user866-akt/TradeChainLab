@@ -81,13 +81,13 @@
 
                 <div style="padding: 20px; background: var(--background); border-radius: var(--border-radius-sm); margin-bottom: 32px;">
                     <div style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">Reason</div>
-                    <p style="color: var(--white); line-height: 1.6;">${dispute.reason}</p>
+                    <p style="color: var(--white); line-height: 1.6;">${dispute.reason?html}</p>
                 </div>
 
                 <#if dispute.adminComment?? && dispute.adminComment != "">
                     <div style="padding: 20px; background: rgba(252, 163, 17, 0.05); border-radius: var(--border-radius-sm); margin-bottom: 32px; border-left: 3px solid var(--accent);">
                         <div style="color: var(--accent); font-size: 13px; margin-bottom: 8px;">Admin Comment</div>
-                        <p style="color: var(--white); line-height: 1.6;">${dispute.adminComment}</p>
+                        <p style="color: var(--white); line-height: 1.6;">${dispute.adminComment?html}</p>
                     </div>
                 </#if>
 
