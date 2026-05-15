@@ -196,8 +196,14 @@ public class WalletServiceImpl implements WalletService {
 
         User seller = userRepository.findById(sellerId)
                 .orElseThrow(() -> new RuntimeException("Seller not found"));
+        User buyer = userRepository.findById(buyerId)
+                .orElseThrow(() -> new RuntimeException("Buyer not found"));
+
         Currency sellCurrency = currencyRepository.findByCode(sellCurrencyCode)
                 .orElseThrow(() -> new RuntimeException("Sell currency not found"));
+        Currency receiveCurrency = currencyRepository.findByCode(buyCurrencyCode)
+                .orElseThrow(() -> new RuntimeException("Buy currency not found"));
+
         Wallet sellerWallet = walletRepository.findByUserAndCurrencyWithLock(seller, sellCurrency)
                 .orElseThrow(() -> new RuntimeException("Seller wallet not found"));
 
@@ -218,13 +224,11 @@ public class WalletServiceImpl implements WalletService {
                 .balanceBefore(sellerBalanceBefore)
                 .balanceAfter(sellerWallet.getBalance())
                 .type(TransactionType.TRADE_SELL)
-                .description("Trade sell to user #" + buyerId)
+                .description("Trade sell to " + buyer.getUsername())
                 .createdAt(LocalDateTime.now())
                 .build();
         transactionRepository.save(sellTx);
 
-        Currency receiveCurrency = currencyRepository.findByCode(buyCurrencyCode)
-                .orElseThrow(() -> new RuntimeException("Buy currency not found"));
         Wallet sellerReceiveWallet = walletRepository.findByUserAndCurrencyWithLock(seller, receiveCurrency)
                 .orElseGet(() -> createWalletForUser(seller, receiveCurrency));
 
@@ -240,13 +244,11 @@ public class WalletServiceImpl implements WalletService {
                 .balanceBefore(sellerReceiveBefore)
                 .balanceAfter(sellerReceiveWallet.getBalance())
                 .type(TransactionType.TRADE_BUY)
-                .description("Trade receive from user #" + buyerId)
+                .description("Trade receive from " + buyer.getUsername())
                 .createdAt(LocalDateTime.now())
                 .build();
         transactionRepository.save(buyTx);
 
-        User buyer = userRepository.findById(buyerId)
-                .orElseThrow(() -> new RuntimeException("Buyer not found"));
         Wallet buyerWallet = walletRepository.findByUserAndCurrencyWithLock(buyer, receiveCurrency)
                 .orElseThrow(() -> new RuntimeException("Buyer wallet not found"));
 
@@ -267,7 +269,7 @@ public class WalletServiceImpl implements WalletService {
                 .balanceBefore(buyerBalanceBefore)
                 .balanceAfter(buyerWallet.getBalance())
                 .type(TransactionType.TRADE_BUY)
-                .description("Trade buy from user #" + sellerId)
+                .description("Trade buy from " + seller.getUsername())
                 .createdAt(LocalDateTime.now())
                 .build();
         transactionRepository.save(buyerSellTx);
@@ -287,13 +289,13 @@ public class WalletServiceImpl implements WalletService {
                 .balanceBefore(buyerReceiveBefore)
                 .balanceAfter(buyerReceiveWallet.getBalance())
                 .type(TransactionType.TRADE_SELL)
-                .description("Trade receive from user #" + sellerId)
+                .description("Trade receive from " + seller.getUsername())
                 .createdAt(LocalDateTime.now())
                 .build();
         transactionRepository.save(buyerReceiveTx);
 
         log.info("Exchange completed: {} {} (seller={}) <-> {} {} (buyer={})",
-                sellAmount, sellCurrencyCode, sellerId, buyAmount, buyCurrencyCode, buyerId);
+                sellAmount, sellCurrencyCode, seller.getUsername(), buyAmount, buyCurrencyCode, buyer.getUsername());
     }
 
     @Transactional(readOnly = true)
