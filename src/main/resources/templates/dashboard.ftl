@@ -74,27 +74,28 @@
                     <a href="/history" style="color: var(--accent); text-decoration: none; font-weight: 600;">View All →</a>
                 </div>
 
-                <#if recentDeposits?? && recentDeposits?has_content>
+                <#if recentTransactions?? && recentTransactions?has_content>
                     <div style="display: flex; flex-direction: column; gap: 16px;">
-                        <#list recentDeposits as deposit>
+                        <#list recentTransactions as tx>
                             <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--background); border-radius: var(--border-radius-sm);">
                                 <div style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--white); border-radius: 12px; font-size: 24px;">
-                                    <#if deposit.status == "CONFIRMED">✅
-                                    <#elseif deposit.status == "PENDING">⏳
-                                    <#else>❌
+                                    <#if tx.type.name() == "DEPOSIT">💰
+                                    <#elseif tx.type.name() == "TRADE_BUY" || tx.type.name() == "TRADE_SELL">🔄
+                                    <#elseif tx.type.name() == "REFUND">↺
+                                    <#else>📊
                                     </#if>
                                 </div>
                                 <div style="flex: 1;">
                                     <div style="font-weight: 600; color: var(--white); margin-bottom: 4px;">
-                                        Deposit ${deposit.amount} ${deposit.currency.code}
+                                        <#if tx.isIncoming()>+<#else>-</#if>${tx.amount?abs} ${tx.currency.code}
                                     </div>
                                     <div style="font-size: 14px; color: var(--text-secondary);">
-                                        <@formatDateTime deposit.createdAt />
+                                        <@formatDateTime tx.createdAt />
                                     </div>
                                 </div>
                                 <div>
-                                    <span class="badge badge-${deposit.status?lower_case}">
-                                        ${deposit.status}
+                                    <span class="badge badge-<#if tx.isIncoming()>success<#else>info</#if>">
+                                        ${tx.type}
                                     </span>
                                 </div>
                             </div>
